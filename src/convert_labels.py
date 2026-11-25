@@ -55,6 +55,7 @@ def parse_label_file(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw", type=str, default=str(RAW_DIR))
+    parser.add_argument("--meta", type=str, default=str(META_DIR))
     parser.add_argument("--fire-id", type=int, default=None, help="override the inferred YOLO id for fire")
     args = parser.parse_args()
 
@@ -124,12 +125,13 @@ def main():
         })
 
     df = pd.DataFrame(records)
-    META_DIR.mkdir(exist_ok=True)
-    out = META_DIR / "labels.csv"
+    meta = Path(args.meta)
+    meta.mkdir(parents=True, exist_ok=True)
+    out = meta / "labels.csv"
     df.to_csv(out, index=False)
 
-    print("\nD-Fire categories (found vs README):")
-    found = df["dfire_category"].value_counts()
+    print("\nD-Fire categories, valid labels only (found vs README):")
+    found = df.loc[df["label_status"] == "ok", "dfire_category"].value_counts()
     for cat, expected in DFIRE_IMAGE_COUNTS.items():
         n = int(found.get(cat, 0))
         print(f"  {cat:15s} {n:6d}  expected {expected:6d}  {'OK' if n == expected else 'MISMATCH'}")

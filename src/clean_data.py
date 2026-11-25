@@ -16,6 +16,7 @@ Outputs: metadata/clean.csv (kept images, with width/height/md5)
 import argparse
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pandas as pd
 from tqdm import tqdm
@@ -34,11 +35,14 @@ def inspect(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raw", type=str, default=str(RAW_DIR))
+    parser.add_argument("--meta", type=str, default=str(META_DIR))
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
+    raw, meta = Path(args.raw), Path(args.meta)
 
-    labels = pd.read_csv(META_DIR / "labels.csv")
-    paths = [RAW_DIR / f for f in labels["file"]]
+    labels = pd.read_csv(meta / "labels.csv")
+    paths = [raw / f for f in labels["file"]]
     with ThreadPoolExecutor(args.workers) as pool:
         info = list(tqdm(pool.map(inspect, paths), total=len(paths), desc="Reading images"))
     df = pd.concat([labels, pd.DataFrame(info)], axis=1)
@@ -71,9 +75,9 @@ def main():
 
     keep_cols = ["file", "label", "label_name", "n_fire_boxes", "n_smoke_boxes", "dfire_category",
                  "third_party", "width", "height", "md5"]
-    df[keep_cols].to_csv(META_DIR / "clean.csv", index=False)
+    df[keep_cols].to_csv(meta / "clean.csv", index=False)
     log_df = pd.DataFrame(log, columns=["file", "reason", "detail"])
-    log_df.to_csv(META_DIR / "cleaning_log.csv", index=False)
+    log_df.to_csv(meta / "cleaning_log.csv", index=False)
 
     print(f"Input images:   {len(labels)}")
     print(f"Removed images: {len(log_df)}")
