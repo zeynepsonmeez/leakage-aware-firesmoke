@@ -32,9 +32,14 @@ def find_label_file(img_path, labels_by_stem):
     return matches[0] if len(matches) == 1 else None
 
 
-def parse_label_file(path):
-    """Return (list of class ids, number of malformed lines)."""
-    ids, bad = [], 0
+def parse_label_file(path, tolerance=0.1):
+    """Return (list of class ids, number of malformed lines, number of clipped boxes).
+
+    Some D-Fire boxes cover the whole frame and overshoot the [0, 1] range slightly. Only the
+    presence of a box matters for image-level labels, so overshoots within `tolerance` are counted
+    as valid (clipped) boxes; anything further out of range is treated as malformed.
+    """
+    ids, bad, clipped = [], 0, 0
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         fields = line.split()
         if not fields:
@@ -45,11 +50,13 @@ def parse_label_file(path):
         except ValueError:
             bad += 1
             continue
-        if len(coords) != 4 or not all(0.0 <= v <= 1.0 for v in coords):
+        if len(coords) != 4 or not all(-tolerance <= v <= 1.0 + tolerance for v in coords):
             bad += 1
             continue
+        if not all(0.0 <= v <= 1.0 for v in coords):
+            clipped += 1
         ids.append(cls)
-    return ids, bad
+    return ids, bad, clipped
 
 
 def main():
@@ -72,14 +79,16 @@ def main():
     for img in images:
         label_path = find_label_file(img, labels_by_stem)
         if label_path is None:
-            rows.append({"file": img.relative_to(raw).as_posix(), "ids": [], "bad_lines": 0, "label_status": "missing"})
+            rows.append({"file": img.relative_to(raw).as_posix(), "ids": [], "bad_lines": 0, "clipped": 0,
+                         "label_status": "missing"})
             continue
-        ids, bad = parse_label_file(label_path)
+        ids, bad, clipped = parse_label_file(label_path)
         box_counts.update(ids)
         rows.append({
             "file": img.relative_to(raw).as_posix(),
             "ids": ids,
             "bad_lines": bad,
+            "clipped": clipped,
             "label_status": "malformed" if bad else "ok",
         })
 
@@ -121,6 +130,7 @@ def main():
             "dfire_category": category,
             "label_status": r["label_status"],
             "bad_label_lines": r["bad_lines"],
+            "clipped_boxes": r["clipped"],
             "third_party": r["file"].rsplit("/", 1)[-1].startswith("PublicDataset"),
         })
 
@@ -138,6 +148,7 @@ def main():
     print("\nProject classes:")
     print(df["label_name"].value_counts().to_string())
     print(f"\nLabel status: {df['label_status'].value_counts().to_dict()}")
+    print(f"Boxes clipped to [0, 1]: {int(df['clipped_boxes'].sum())} in {int((df['clipped_boxes'] > 0).sum())} images")
     print(f"Third-party (PublicDataset) images: {int(df['third_party'].sum())}")
     print(f"\nWrote {out}")
 
