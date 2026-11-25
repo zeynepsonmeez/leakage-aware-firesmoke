@@ -35,7 +35,13 @@ this repository.
 cd src
 python convert_labels.py   # YOLO boxes -> image-level labels (metadata/labels.csv)
 python clean_data.py       # corrupt files, missing labels, exact duplicates (metadata/clean.csv)
+python group_images.py     # near-duplicate groups from perceptual hashes (metadata/groups.csv)
 ```
+
+Near-duplicate grouping: images are linked when their 64-bit pHashes differ by at most 10 bits, and
+linked images form groups through union-find. Very dark images (mean gray level below 40 on a 64x64
+thumbnail) produce almost identical pHashes regardless of the scene and would chain unrelated
+cameras together, so they are only linked at a distance of at most 2.
 
 Image-level labels: an image with at least one fire box is `fire` (2), an image with only smoke
 boxes is `smoke` (1), and an image without boxes is `normal` (0). YOLO class ids are `0 = smoke`,

@@ -1,9 +1,14 @@
 """Group near-duplicate images with perceptual hashing.
 
-1. Compute a 64-bit pHash for every image (cached in metadata/phash.csv).
+1. Compute a 64-bit pHash and the mean/std of a 64x64 grayscale thumbnail for every image
+   (cached in metadata/phash.csv).
 2. Find all image pairs whose Hamming distance is <= --keep-pairs (metadata/near_pairs.csv).
 3. Merge pairs with distance <= --threshold into connected components with union-find.
    Each component is one group: images that must stay together in a single split.
+
+Very dark images (mean gray < --dark-threshold) have nearly identical pHashes regardless of the
+scene, so they would chain unrelated cameras into a single group. Pairs involving a dark image are
+therefore only merged when their distance is <= --dark-max-distance.
 
 Inputs:  metadata/clean.csv
 Outputs: metadata/phash.csv, metadata/near_pairs.csv, metadata/groups.csv
@@ -12,13 +17,14 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import cv2
 import imagehash
 import numpy as np
 import pandas as pd
 from PIL import Image
 from tqdm import tqdm
 
-from common import META_DIR, RAW_DIR
+from common import META_DIR, RAW_DIR, imread
 
 POPCOUNT = np.array([bin(i).count("1") for i in range(256)], dtype=np.uint8)
 
@@ -30,11 +36,15 @@ def hamming(a, b):
 
 
 def compute_hashes(files, raw, workers):
-    def ph(f):
+    """Return a DataFrame with pHash and grayscale mean/std for each file."""
+    def describe(f):
         with Image.open(raw / f) as img:
-            return str(imagehash.phash(img))
+            h = str(imagehash.phash(img))
+        gray = cv2.cvtColor(imread(raw / f), cv2.COLOR_BGR2GRAY)
+        gray = cv2.resize(gray, (64, 64), interpolation=cv2.INTER_AREA).astype(np.float32)
+        return {"file": f, "phash": h, "gray_mean": round(float(gray.mean()), 2), "gray_std": round(float(gray.std()), 2)}
     with ThreadPoolExecutor(workers) as pool:
-        return list(tqdm(pool.map(ph, files), total=len(files), desc="pHash"))
+        return pd.DataFrame(tqdm(pool.map(describe, files), total=len(files), desc="pHash"))
 
 
 def near_pairs(hashes, max_dist, chunk=512):
@@ -74,18 +84,21 @@ def main():
     parser.add_argument("--meta", type=str, default=str(META_DIR))
     parser.add_argument("--threshold", type=int, default=10, help="max Hamming distance merged into one group")
     parser.add_argument("--keep-pairs", type=int, default=16, help="max distance saved to near_pairs.csv")
+    parser.add_argument("--dark-threshold", type=float, default=40, help="mean gray level below which an image is dark")
+    parser.add_argument("--dark-max-distance", type=int, default=2, help="max distance for merging pairs with a dark image")
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     raw, meta = Path(args.raw), Path(args.meta)
 
     df = pd.read_csv(meta / "clean.csv")
     cache = meta / "phash.csv"
-    if cache.exists() and set(pd.read_csv(cache)["file"]) == set(df["file"]):
-        df = df.merge(pd.read_csv(cache), on="file")
+    cached = pd.read_csv(cache) if cache.exists() else None
+    if cached is not None and "gray_mean" in cached and set(cached["file"]) == set(df["file"]):
         print(f"Loaded cached hashes from {cache}")
     else:
-        df["phash"] = compute_hashes(df["file"].tolist(), raw, args.workers)
-        df[["file", "phash"]].to_csv(cache, index=False)
+        cached = compute_hashes(df["file"].tolist(), raw, args.workers)
+        cached.to_csv(cache, index=False)
+    df = df.merge(cached, on="file")
     hashes = np.array([int(h, 16) for h in df["phash"]], dtype=np.uint64)
 
     pairs = near_pairs(hashes, args.keep_pairs)
@@ -96,7 +109,11 @@ def main():
     }).to_csv(meta / "near_pairs.csv", index=False)
     print(f"Pairs with distance <= {args.keep_pairs}: {len(pairs)}")
 
-    merge = pairs[pairs[:, 2] <= args.threshold, :2]
+    dark = (df["gray_mean"] < args.dark_threshold).to_numpy()
+    involves_dark = dark[pairs[:, 0]] | dark[pairs[:, 1]]
+    max_dist = np.where(involves_dark, args.dark_max_distance, args.threshold)
+    merge = pairs[pairs[:, 2] <= max_dist, :2]
+    print(f"Dark images (mean gray < {args.dark_threshold}): {dark.sum()}")
     df["group_id"] = union_find_groups(len(df), merge)
     df["group_size"] = df.groupby("group_id")["file"].transform("size")
     df["official_split"] = df["file"].str.split("/").str[0]
