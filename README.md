@@ -36,7 +36,13 @@ cd src
 python convert_labels.py   # YOLO boxes -> image-level labels (metadata/labels.csv)
 python clean_data.py       # corrupt files, missing labels, exact duplicates (metadata/clean.csv)
 python group_images.py     # near-duplicate groups from perceptual hashes (metadata/groups.csv)
+python make_splits.py      # official, random and group-aware splits (metadata/manifest.csv)
+python eda.py              # exploratory figures and tables (outputs/)
 ```
+
+`metadata/manifest.csv` is the single index used by every model. Each row is one image with its
+label, source, the short side of its largest labeled box relative to the image (`label_box_side`),
+its near-duplicate group, and its subset (`train` / `val` / `test`) under each of the three splits.
 
 Near-duplicate grouping: images are linked when their 64-bit pHashes differ by at most 10 bits, and
 linked images form groups through union-find. Very dark images (mean gray level below 40 on a 64x64
@@ -47,6 +53,36 @@ Image-level labels: an image with at least one fire box is `fire` (2), an image 
 boxes is `smoke` (1), and an image without boxes is `normal` (0). YOLO class ids are `0 = smoke`,
 `1 = fire`, verified against the box counts in the D-Fire README. Eight smoke boxes that overshoot
 the frame by less than 0.1 are clipped to [0, 1] instead of being discarded.
+
+## Splits
+
+| Split | Construction | Train / val / test |
+|---|---|---|
+| `split_official` | D-Fire `test/` folder; validation drawn at random from `train/` | 65 / 15 / 20 % |
+| `split_random` | image-level stratified random split | 70 / 15 / 15 % |
+| `split_grouped` | StratifiedGroupKFold on near-duplicate groups; groups larger than 500 images fixed to train | 70.7 / 14.6 / 14.6 % |
+
+All random steps use seed 42.
+
+## Planned experiments
+
+Main experiments, each trained on the three splits:
+
+- HSV color histogram + Random Forest (baseline)
+- MobileNetV3-Small and MobileNetV3-Large, ImageNet-pretrained, 224 x 224 input
+
+Additional analyses:
+
+- **Input resolution:** MobileNetV3 at 224 x 224 vs 384 x 384, because 12% of fire images have a
+  largest flame box shorter than 8 px at 224 x 224
+- **Recall by object size:** recall per bin of `label_box_side` (below 8 px, 8-16 px, above 16 px at
+  the input resolution)
+- **Leaked vs clean test images:** the random-split model evaluated separately on test images that do
+  and do not have a training near-duplicate, which isolates the effect of leakage from differences in
+  test-set composition
+- **Hard negatives:** false alarm rate on normal test images showing clouds, fog or sunsets, at the
+  decision threshold where fire recall is 0.90
+- **Label noise:** test images where the model confidently disagrees with the label, checked by hand
 
 ## Project structure
 
