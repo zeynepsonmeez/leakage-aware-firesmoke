@@ -85,7 +85,9 @@ def main():
     args = parser.parse_args()
     meta = Path(args.meta)
 
-    df = pd.read_csv(meta / "groups.csv").merge(pd.read_csv(meta / "phash.csv"), on="file")
+    df = (pd.read_csv(meta / "groups.csv")
+          .merge(pd.read_csv(meta / "phash.csv"), on="file")
+          .merge(pd.read_csv(meta / "clean.csv")[["file", "label_box_side"]], on="file"))
     df["source"] = df["file"].str.extract(r"/(AoF|WEB|PublicDataset)", expand=False)
 
     n_off_train = (df["official_split"] == "train").sum()
@@ -93,7 +95,8 @@ def main():
     df["split_random"] = random_split(df, args.frac, args.seed)
     df["split_grouped"] = grouped_split(df, args.frac, args.large_group, args.seed)
 
-    cols = ["file", "label", "source", "group_id", "group_size", "split_official", "split_random", "split_grouped"]
+    cols = ["file", "label", "source", "label_box_side", "group_id", "group_size",
+            "split_official", "split_random", "split_grouped"]
     df[cols].to_csv(meta / "manifest.csv", index=False)
 
     # Sanity check: no group may appear in more than one subset of the grouped split

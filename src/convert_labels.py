@@ -11,6 +11,7 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from common import DFIRE_BOX_COUNTS, DFIRE_IMAGE_COUNTS, IMAGE_EXTS, META_DIR, RAW_DIR, CLASS_NAMES
@@ -33,13 +34,14 @@ def find_label_file(img_path, labels_by_stem):
 
 
 def parse_label_file(path, tolerance=0.1):
-    """Return (list of class ids, number of malformed lines, number of clipped boxes).
+    """Return (class ids, number of malformed lines, number of clipped boxes, box short sides).
 
     Some D-Fire boxes cover the whole frame and overshoot the [0, 1] range slightly. Only the
     presence of a box matters for image-level labels, so overshoots within `tolerance` are counted
     as valid (clipped) boxes; anything further out of range is treated as malformed.
+    The short side of each box (relative to the image, after clipping) is returned per box.
     """
-    ids, bad, clipped = [], 0, 0
+    ids, bad, clipped, sides = [], 0, 0, []
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         fields = line.split()
         if not fields:
@@ -56,7 +58,8 @@ def parse_label_file(path, tolerance=0.1):
         if not all(0.0 <= v <= 1.0 for v in coords):
             clipped += 1
         ids.append(cls)
-    return ids, bad, clipped
+        sides.append(min(min(coords[2], 1.0), min(coords[3], 1.0)))
+    return ids, bad, clipped, sides
 
 
 def main():
@@ -79,14 +82,15 @@ def main():
     for img in images:
         label_path = find_label_file(img, labels_by_stem)
         if label_path is None:
-            rows.append({"file": img.relative_to(raw).as_posix(), "ids": [], "bad_lines": 0, "clipped": 0,
-                         "label_status": "missing"})
+            rows.append({"file": img.relative_to(raw).as_posix(), "ids": [], "sides": [], "bad_lines": 0,
+                         "clipped": 0, "label_status": "missing"})
             continue
-        ids, bad, clipped = parse_label_file(label_path)
+        ids, bad, clipped, sides = parse_label_file(label_path)
         box_counts.update(ids)
         rows.append({
             "file": img.relative_to(raw).as_posix(),
             "ids": ids,
+            "sides": sides,
             "bad_lines": bad,
             "clipped": clipped,
             "label_status": "malformed" if bad else "ok",
@@ -121,6 +125,8 @@ def main():
         else:
             category = "none"
         label = 2 if n_fire else (1 if n_smoke else 0)
+        fire_side = max((s for c, s in zip(r["ids"], r["sides"]) if c == fire_id), default=np.nan)
+        smoke_side = max((s for c, s in zip(r["ids"], r["sides"]) if c == smoke_id), default=np.nan)
         records.append({
             "file": r["file"],
             "label": label,
@@ -131,6 +137,11 @@ def main():
             "label_status": r["label_status"],
             "bad_label_lines": r["bad_lines"],
             "clipped_boxes": r["clipped"],
+            # short side of the largest box, relative to the image (multiply by input size for pixels)
+            "fire_box_side": round(fire_side, 5),
+            "smoke_box_side": round(smoke_side, 5),
+            # same measure for the class that defines the image label (empty for normal images)
+            "label_box_side": round(fire_side if label == 2 else (smoke_side if label == 1 else np.nan), 5),
             "third_party": r["file"].rsplit("/", 1)[-1].startswith("PublicDataset"),
         })
 

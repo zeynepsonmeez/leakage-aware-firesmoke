@@ -74,7 +74,7 @@ def main():
     df = df[~df["file"].isin(to_remove)]
 
     keep_cols = ["file", "label", "label_name", "n_fire_boxes", "n_smoke_boxes", "dfire_category",
-                 "third_party", "width", "height", "md5"]
+                 "fire_box_side", "smoke_box_side", "label_box_side", "third_party", "width", "height", "md5"]
     df[keep_cols].to_csv(meta / "clean.csv", index=False)
     log_df = pd.DataFrame(log, columns=["file", "reason", "detail"])
     log_df.to_csv(meta / "cleaning_log.csv", index=False)
