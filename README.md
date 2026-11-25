@@ -20,9 +20,27 @@ pip install -r requirements.txt
 
 The [D-Fire dataset](https://github.com/gaia-solutions-on-demand/DFireDataset) (de Venâncio et al., 2022)
 is used. Download the "only images and labels" package from the links in its README and extract it
-under `data/raw/`. The dataset is released under CC0 1.0; images prefixed with `PublicDataset`
-come from third-party sources (HPWREN, FESB, FireNet) and remain subject to their original terms.
-Images are not redistributed in this repository.
+under `data/raw/`, keeping the `train/` and `test/` folders (the official 80/20 split). The dataset
+is released under CC0 1.0; images prefixed with `PublicDataset` come from third-party sources
+(HPWREN, FESB, FireNet) and remain subject to their original terms. Images are not redistributed in
+this repository.
+
+- Downloaded: 25 November 2026
+- Archive: `D-Fire.zip`, 3,036,222,313 bytes, 21,527 images and 21,527 YOLO label files
+- Sources by file prefix: `WEB` (11,807), `AoF` (8,384), `PublicDataset` (1,336)
+
+## Pipeline
+
+```bash
+cd src
+python convert_labels.py   # YOLO boxes -> image-level labels (metadata/labels.csv)
+python clean_data.py       # corrupt files, missing labels, exact duplicates (metadata/clean.csv)
+```
+
+Image-level labels: an image with at least one fire box is `fire` (2), an image with only smoke
+boxes is `smoke` (1), and an image without boxes is `normal` (0). YOLO class ids are `0 = smoke`,
+`1 = fire`, verified against the box counts in the D-Fire README. Eight smoke boxes that overshoot
+the frame by less than 0.1 are clipped to [0, 1] instead of being discarded.
 
 ## Project structure
 
