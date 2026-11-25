@@ -1,5 +1,5 @@
 # Install PyTorch first (CUDA 12.6 build):
-#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
 numpy
 pandas
 scikit-learn

@@ -12,7 +12,7 @@ alarms are measured separately on hard negatives (clouds, fog, sunsets).
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
 pip install -r requirements.txt
 ```
 
