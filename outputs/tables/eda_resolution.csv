@@ -1,0 +1,4 @@
+source,n,width_median,height_median,short_side_min,short_side_median,share_short_side_below_224
+AoF,8384,1280.0,720.0,225,720.0,0.0
+PublicDataset,1336,540.0,360.0,194,360.0,0.0022
+WEB,11807,640.0,379.0,142,368.0,0.0302
