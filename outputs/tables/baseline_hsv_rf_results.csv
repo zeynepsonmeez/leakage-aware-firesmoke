@@ -1,0 +1,7 @@
+model,split,subset,bins,min_samples_leaf,n,accuracy,macro_f1,recall_normal,recall_smoke,recall_fire
+hsv_rf,split_official,val,16x4x4,1,3230,0.8913,0.8846,0.921,0.82,0.9128
+hsv_rf,split_official,test,16x4x4,1,4306,0.8825,0.876,0.9117,0.8078,0.9094
+hsv_rf,split_random,val,16x4x4,1,3229,0.8823,0.8749,0.9085,0.7977,0.9233
+hsv_rf,split_random,test,16x4x4,1,3230,0.8892,0.882,0.9302,0.7943,0.9153
+hsv_rf,split_grouped,val,16x4x4,5,3150,0.7956,0.7852,0.7466,0.69,0.9191
+hsv_rf,split_grouped,test,16x4x4,5,3150,0.7937,0.7833,0.7534,0.6973,0.9019

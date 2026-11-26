@@ -15,3 +15,4 @@ and charts only). Figures in `outputs/figures/` are listed here too, so this is 
 | `figures/fig_group_sizes.png` | Images per group-size bin | 9,266 singletons; three fixed AoF cameras hold 5,775 images |
 | `figures/fig_brightness.png` | Brightness distribution per class | 35% of fire images are dark (night): risk of a "dark means fire" shortcut |
 | `figures/fig_hsv_profiles.png` | Mean H, S, V histograms per class | Fire separates by hue; smoke and normal look almost the same in color |
+| `figures/fig_baseline_hsv_rf_confusion.png` | Baseline test confusion matrices on the three splits | Macro F1 drops from 0.88 (official/random) to 0.78 (group-aware); smoke is the weakest class and is confused with both normal and fire |

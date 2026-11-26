@@ -1,0 +1,13 @@
+split,bins,min_samples_leaf,val_macro_f1
+split_official,16x4x4,1,0.8846
+split_official,16x4x4,5,0.8756
+split_official,32x8x8,1,0.8843
+split_official,32x8x8,5,0.871
+split_random,16x4x4,1,0.8749
+split_random,16x4x4,5,0.8638
+split_random,32x8x8,1,0.8722
+split_random,32x8x8,5,0.8573
+split_grouped,16x4x4,1,0.7803
+split_grouped,16x4x4,5,0.7852
+split_grouped,32x8x8,1,0.7775
+split_grouped,32x8x8,5,0.7809

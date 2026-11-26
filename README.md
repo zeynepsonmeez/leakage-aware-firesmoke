@@ -38,6 +38,7 @@ python clean_data.py       # corrupt files, missing labels, exact duplicates (me
 python group_images.py     # near-duplicate groups from perceptual hashes (metadata/groups.csv)
 python make_splits.py      # official, random and group-aware splits (metadata/manifest.csv)
 python eda.py              # exploratory figures and tables (outputs/)
+python baseline_hsv_rf.py  # HSV histogram + Random Forest, tuned per split on val (outputs/preds/hsv_rf/)
 ```
 
 `metadata/manifest.csv` is the single index used by every model. Each row is one image with its
