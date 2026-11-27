@@ -1,0 +1,142 @@
+"""Build a local review page for choosing hard negatives by hand.
+
+Every normal image in the group-aware test split is shown (no model scores and no color rules, so
+the selection does not depend on any model). The reviewer marks images that show clouds, fog/haze or
+a sunset and exports the marks as CSV. The page and its thumbnails are written under
+data/processed/hardneg_review/ (not tracked); open index.html in a browser.
+
+The exported CSV is turned into metadata/hard_negatives.csv with --import <path to CSV>.
+"""
+import argparse
+import html
+import json
+from pathlib import Path
+
+import cv2
+import pandas as pd
+
+from common import META_DIR, PROCESSED_DIR, imread
+
+CATEGORIES = [("cloud", "Bulut"), ("fog", "Sis / pus"), ("sunset", "Gün batımı")]
+
+PAGE = """<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zor negatif seçimi</title>
+<style>
+:root {{ --bg:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --line:#e4e3df; --on:#2a78d6; --onink:#fff; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --bg:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --line:#3a3936; --on:#3987e5; }} }}
+body {{ margin:0; background:var(--bg); color:var(--ink); font:14px system-ui, sans-serif; }}
+header {{ position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line);
+         padding:10px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }}
+header b {{ font-size:16px; }} .counts {{ color:var(--ink2); }}
+button {{ font:inherit; border:1px solid var(--line); background:transparent; color:var(--ink);
+         border-radius:6px; padding:3px 8px; cursor:pointer; }}
+button.on {{ background:var(--on); border-color:var(--on); color:var(--onink); }}
+main {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:12px; padding:16px; }}
+figure {{ margin:0; border:1px solid var(--line); border-radius:8px; padding:6px; }}
+figure.marked {{ border-color:var(--on); }}
+img {{ width:100%; display:block; border-radius:4px; cursor:zoom-in; }}
+figcaption {{ font-size:12px; color:var(--ink2); margin:4px 0; }}
+.btns {{ display:flex; gap:4px; flex-wrap:wrap; }}
+</style></head><body>
+<header><b>Zor negatif seçimi</b>
+<span class="counts" id="counts"></span>
+<button id="export">CSV indir</button>
+<span class="counts">Görüntüye tıklayınca büyük hali açılır. Seçimler bu tarayıcıda otomatik kaydedilir.</span>
+</header>
+<main id="grid"></main>
+<script>
+const ITEMS = {items};
+const CATS = {cats};
+const KEY = "hardneg-marks-v1";
+let marks = {{}};
+try {{ marks = JSON.parse(localStorage.getItem(KEY) || "{{}}"); }} catch (e) {{ marks = {{}}; }}
+function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(marks)); }} catch (e) {{}} }}
+function updateCounts() {{
+  const n = CATS.map(([k, name]) => name + ": " + Object.values(marks).filter(m => m[k]).length);
+  const any = Object.values(marks).filter(m => CATS.some(([k]) => m[k])).length;
+  document.getElementById("counts").textContent = ITEMS.length + " görüntü · seçilen " + any + " · " + n.join(" · ");
+}}
+const grid = document.getElementById("grid");
+for (const it of ITEMS) {{
+  const fig = document.createElement("figure");
+  const img = document.createElement("img");
+  img.loading = "lazy"; img.src = it.thumb; img.alt = it.file;
+  img.onclick = () => window.open(it.thumb, "_blank");
+  const cap = document.createElement("figcaption"); cap.textContent = it.name;
+  const btns = document.createElement("div"); btns.className = "btns";
+  const refresh = () => fig.classList.toggle("marked", CATS.some(([k]) => (marks[it.file] || {{}})[k]));
+  for (const [k, name] of CATS) {{
+    const b = document.createElement("button"); b.textContent = name;
+    b.classList.toggle("on", !!(marks[it.file] || {{}})[k]);
+    b.onclick = () => {{
+      const m = marks[it.file] = marks[it.file] || {{}};
+      m[k] = !m[k]; b.classList.toggle("on", m[k]); refresh(); save(); updateCounts();
+    }};
+    btns.appendChild(b);
+  }}
+  fig.append(img, cap, btns); refresh(); grid.appendChild(fig);
+}}
+updateCounts();
+document.getElementById("export").onclick = () => {{
+  const rows = ["file," + CATS.map(([k]) => k).join(",")];
+  for (const it of ITEMS) {{
+    const m = marks[it.file] || {{}};
+    if (CATS.some(([k]) => m[k])) rows.push(it.file + "," + CATS.map(([k]) => m[k] ? 1 : 0).join(","));
+  }}
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.join("\\n") + "\\n"], {{ type: "text/csv" }}));
+  a.download = "hard_negative_marks.csv"; a.click();
+}};
+</script></body></html>
+"""
+
+
+def build(out):
+    m = pd.read_csv(META_DIR / "manifest.csv")
+    normals = m[(m["split_grouped"] == "test") & (m["label"] == 0)].sort_values(["group_id", "file"])
+    thumbs = out / "img"
+    thumbs.mkdir(parents=True, exist_ok=True)
+    items = []
+    for f in normals["file"]:
+        name = Path(f).name
+        dst = thumbs / name
+        if not dst.exists():
+            img = imread(PROCESSED_DIR / "short256" / f)
+            h, w = img.shape[:2]
+            img = cv2.resize(img, (480, round(h * 480 / w)), interpolation=cv2.INTER_AREA)
+            cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tofile(str(dst))
+        items.append({"file": f, "name": html.escape(Path(f).stem), "thumb": f"img/{name}"})
+    page = PAGE.format(items=json.dumps(items), cats=json.dumps(CATEGORIES, ensure_ascii=False))
+    (out / "index.html").write_text(page, encoding="utf-8")
+    print(f"{len(items)} normal test images -> {out / 'index.html'}")
+
+
+def import_marks(path):
+    marks = pd.read_csv(path)
+    m = pd.read_csv(META_DIR / "manifest.csv")
+    allowed = set(m.loc[(m["split_grouped"] == "test") & (m["label"] == 0), "file"])
+    unknown = set(marks["file"]) - allowed
+    if unknown:
+        raise SystemExit(f"{len(unknown)} files are not normal test images of the grouped split, e.g. {sorted(unknown)[:3]}")
+    cats = [k for k, _ in CATEGORIES]
+    marks[cats] = marks[cats].fillna(0).astype(int)
+    marks = marks[marks[cats].sum(axis=1) > 0].sort_values("file")
+    marks.to_csv(META_DIR / "hard_negatives.csv", index=False)
+    print(f"Wrote {len(marks)} hard negatives to {META_DIR / 'hard_negatives.csv'}")
+    print(marks[cats].sum().to_string())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--import", dest="import_path", type=str, default=None,
+                        help="CSV exported from the review page")
+    args = parser.parse_args()
+    if args.import_path:
+        import_marks(Path(args.import_path))
+    else:
+        build(PROCESSED_DIR / "hardneg_review")
+
+
+if __name__ == "__main__":
+    main()
