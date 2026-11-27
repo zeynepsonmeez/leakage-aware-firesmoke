@@ -27,3 +27,6 @@ metadata/near_pairs.csv
 # Presentation images that contain dataset images (some WEB images carry TV logos); kept local
 outputs/presentation/*
 !outputs/presentation/INDEX.md
+
+# Raw training console output; per-epoch history is kept in outputs/logs/*.csv
+outputs/logs/*.out
