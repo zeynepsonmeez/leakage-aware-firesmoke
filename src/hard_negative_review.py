@@ -5,7 +5,11 @@ the selection does not depend on any model). The reviewer marks images that show
 a sunset and exports the marks as CSV. The page and its thumbnails are written under
 data/processed/hardneg_review/ (not tracked); open index.html in a browser.
 
-The exported CSV is turned into metadata/hard_negatives.csv with --import <path to CSV>.
+A fourth button flags normal images that seem to contain real smoke or fire. Those images are kept
+out of the hard negatives and listed separately for the label-noise analysis.
+
+The exported CSV is turned into metadata/hard_negatives.csv and metadata/suspected_label_errors.csv
+with --import <path to CSV>.
 """
 import argparse
 import html
@@ -17,7 +21,9 @@ import pandas as pd
 
 from common import META_DIR, PROCESSED_DIR, imread
 
-CATEGORIES = [("cloud", "Bulut"), ("fog", "Sis / pus"), ("sunset", "Gün batımı")]
+CATEGORIES = [("cloud", "Bulut"), ("fog", "Sis / pus"), ("sunset", "Gün batımı"),
+              ("label_error", "Etiket hatası?")]
+HARD_NEGATIVE_CATS = ["cloud", "fog", "sunset"]
 
 PAGE = """<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -120,11 +126,17 @@ def import_marks(path):
     if unknown:
         raise SystemExit(f"{len(unknown)} files are not normal test images of the grouped split, e.g. {sorted(unknown)[:3]}")
     cats = [k for k, _ in CATEGORIES]
-    marks[cats] = marks[cats].fillna(0).astype(int)
-    marks = marks[marks[cats].sum(axis=1) > 0].sort_values("file")
-    marks.to_csv(META_DIR / "hard_negatives.csv", index=False)
-    print(f"Wrote {len(marks)} hard negatives to {META_DIR / 'hard_negatives.csv'}")
-    print(marks[cats].sum().to_string())
+    for c in cats:
+        marks[c] = marks[c].fillna(0).astype(int) if c in marks else 0
+    marks = marks.sort_values("file")
+    errors = marks[marks["label_error"] == 1]
+    errors[["file"]].to_csv(META_DIR / "suspected_label_errors.csv", index=False)
+    # An image that may contain real smoke or fire is not a clean negative
+    hard = marks[(marks[HARD_NEGATIVE_CATS].sum(axis=1) > 0) & (marks["label_error"] == 0)]
+    hard[["file"] + HARD_NEGATIVE_CATS].to_csv(META_DIR / "hard_negatives.csv", index=False)
+    print(f"Wrote {len(hard)} hard negatives to {META_DIR / 'hard_negatives.csv'}")
+    print(hard[HARD_NEGATIVE_CATS].sum().to_string())
+    print(f"Wrote {len(errors)} suspected label errors to {META_DIR / 'suspected_label_errors.csv'}")
 
 
 def main():
