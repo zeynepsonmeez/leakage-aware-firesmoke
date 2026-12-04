@@ -99,8 +99,8 @@ def plot_main(res):
         y = np.arange(len(models)) + offsets[split]
         ax.errorbar(part["macro_f1"], y, xerr=[part["macro_f1"] - part["macro_f1_lo"], part["macro_f1_hi"] - part["macro_f1"]],
                     fmt="o", color=SPLIT_COLORS[split], ms=6, capsize=0, elinewidth=2, label=SPLIT_NAMES[split])
-        for xv, yv in zip(part["macro_f1"], y):
-            ax.text(xv + 0.006, yv, f"{xv:.3f}", va="center", fontsize=7, color=INK_2)
+        for xv, hi, yv in zip(part["macro_f1"], part["macro_f1_hi"], y):
+            ax.text(hi + 0.003, yv, f"{xv:.3f}", va="center", fontsize=7, color=INK_2)  # right of the CI line
     ax.set_yticks(range(len(models)), [MODELS[m] for m in models])
     ax.invert_yaxis()
     ax.set_xlabel("Test macro F1 (95% bootstrap CI)")
@@ -189,8 +189,9 @@ def plot_by_size(bs):
         ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("Recall (group-aware test)")
-    axes[0].legend(fontsize=7.5, loc="upper left")
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
+    fig.legend(handles, labels, fontsize=7.5, loc="upper left", ncol=len(models), bbox_to_anchor=(0.06, 1.0))
     save(fig, "fig_recall_by_size")
 
 
@@ -236,8 +237,8 @@ def plot_false_alarms(fa):
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     ax.set_ylabel("False alarm rate")
     ax.grid(axis="x", visible=False)
-    ax.set_title("False alarms on normal images at 90% fire/smoke recall (group-aware test)", loc="left")
-    ax.legend(fontsize=7.5, loc="upper left")
+    ax.set_title("False alarms on normal images at 90% fire/smoke recall (group-aware test)", loc="left", pad=22)
+    ax.legend(fontsize=7.5, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=len(models))
     save(fig, "fig_false_alarms")
 
 
