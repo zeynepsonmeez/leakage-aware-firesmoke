@@ -39,6 +39,10 @@ python group_images.py     # near-duplicate groups from perceptual hashes (metad
 python make_splits.py      # official, random and group-aware splits (metadata/manifest.csv)
 python eda.py              # exploratory figures and tables (outputs/)
 python baseline_hsv_rf.py  # HSV histogram + Random Forest, tuned per split on val (outputs/preds/hsv_rf/)
+python cache_images.py --short-side 256   # resized image cache for training
+python train_mnv3.py --arch small --split split_grouped   # MobileNetV3 (repeat per arch and split)
+python hard_negative_review.py            # review page for hand-picking hard negatives
+python hard_negative_review.py --import <marks.csv> --label-error-means-none   # metadata/hard_negatives.csv
 ```
 
 `metadata/manifest.csv` is the single index used by every model. Each row is one image with its

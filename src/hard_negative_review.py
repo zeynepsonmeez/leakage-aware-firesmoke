@@ -118,8 +118,12 @@ def build(out):
     print(f"{len(items)} normal test images -> {out / 'index.html'}")
 
 
-def import_marks(path):
+def import_marks(path, label_error_means_none=False):
     marks = pd.read_csv(path)
+    if label_error_means_none:
+        # The reviewer used the fourth button for images unrelated to all categories, not for label
+        # errors (checked on a random sample: none showed smoke or fire), so it is read as "none".
+        marks["label_error"] = 0
     m = pd.read_csv(META_DIR / "manifest.csv")
     allowed = set(m.loc[(m["split_grouped"] == "test") & (m["label"] == 0), "file"])
     unknown = set(marks["file"]) - allowed
@@ -130,22 +134,26 @@ def import_marks(path):
         marks[c] = marks[c].fillna(0).astype(int) if c in marks else 0
     marks = marks.sort_values("file")
     errors = marks[marks["label_error"] == 1]
-    errors[["file"]].to_csv(META_DIR / "suspected_label_errors.csv", index=False)
+    if len(errors):
+        errors[["file"]].to_csv(META_DIR / "suspected_label_errors.csv", index=False)
     # An image that may contain real smoke or fire is not a clean negative
     hard = marks[(marks[HARD_NEGATIVE_CATS].sum(axis=1) > 0) & (marks["label_error"] == 0)]
     hard[["file"] + HARD_NEGATIVE_CATS].to_csv(META_DIR / "hard_negatives.csv", index=False)
     print(f"Wrote {len(hard)} hard negatives to {META_DIR / 'hard_negatives.csv'}")
     print(hard[HARD_NEGATIVE_CATS].sum().to_string())
-    print(f"Wrote {len(errors)} suspected label errors to {META_DIR / 'suspected_label_errors.csv'}")
+    if len(errors):
+        print(f"Wrote {len(errors)} suspected label errors to {META_DIR / 'suspected_label_errors.csv'}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--import", dest="import_path", type=str, default=None,
                         help="CSV exported from the review page")
+    parser.add_argument("--label-error-means-none", action="store_true",
+                        help="read the fourth button as 'none of the categories' instead of a label error")
     args = parser.parse_args()
     if args.import_path:
-        import_marks(Path(args.import_path))
+        import_marks(Path(args.import_path), args.label_error_means_none)
     else:
         build(PROCESSED_DIR / "hardneg_review")
 
