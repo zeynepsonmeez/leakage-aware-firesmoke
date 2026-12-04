@@ -43,6 +43,7 @@ python cache_images.py --short-side 256   # resized image cache for training
 python train_mnv3.py --arch small --split split_grouped   # MobileNetV3 (repeat per arch and split)
 python hard_negative_review.py            # review page for hand-picking hard negatives
 python hard_negative_review.py --import <marks.csv> --label-error-means-none   # metadata/hard_negatives.csv
+python evaluate.py         # all models and splits: tables and figures in outputs/
 ```
 
 `metadata/manifest.csv` is the single index used by every model. Each row is one image with its
@@ -86,7 +87,7 @@ Additional analyses:
   and do not have a training near-duplicate, which isolates the effect of leakage from differences in
   test-set composition
 - **Hard negatives:** false alarm rate on normal test images showing clouds, fog or sunsets, at the
-  decision threshold where fire recall is 0.90
+  threshold where 90% of validation fire and smoke images raise an alarm (alarm score = 1 - p(normal))
 - **Label noise:** test images where the model confidently disagrees with the label, checked by hand
 
 ## Project structure

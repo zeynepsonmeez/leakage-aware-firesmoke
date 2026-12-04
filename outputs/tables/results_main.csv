@@ -1,0 +1,10 @@
+model,split,n,accuracy,macro_f1,macro_f1_lo,macro_f1_hi,recall_normal,recall_smoke,recall_fire
+hsv_rf,split_official,4306,0.8825,0.876,0.8664,0.8859,0.9117,0.8078,0.9094
+hsv_rf,split_random,3230,0.8892,0.882,0.8692,0.8927,0.9302,0.7943,0.9153
+hsv_rf,split_grouped,3150,0.7937,0.7833,0.7676,0.7979,0.7534,0.6973,0.9019
+mnv3_small,split_official,4306,0.9549,0.9512,0.9442,0.9575,0.9671,0.9393,0.9498
+mnv3_small,split_random,3230,0.9437,0.9385,0.9294,0.9469,0.9709,0.9193,0.9222
+mnv3_small,split_grouped,3150,0.8886,0.8831,0.871,0.8954,0.907,0.8382,0.9053
+mnv3_large,split_official,4306,0.967,0.9628,0.9565,0.969,0.982,0.9578,0.9498
+mnv3_large,split_random,3230,0.9591,0.9546,0.9468,0.9618,0.9837,0.9341,0.9428
+mnv3_large,split_grouped,3150,0.9048,0.9,0.8884,0.9098,0.8993,0.9032,0.9114

@@ -1,0 +1,19 @@
+model,class,size_bin,n,recall,detected_as_any_alarm
+hsv_rf,fire,< 8 px,213,0.7136,0.9765
+hsv_rf,fire,8-16 px,251,0.8964,0.9602
+hsv_rf,fire,> 16 px,698,0.9613,0.9914
+hsv_rf,smoke,< 8 px,12,0.8333,0.8333
+hsv_rf,smoke,8-16 px,43,0.8372,0.8605
+hsv_rf,smoke,> 16 px,761,0.6873,0.862
+mnv3_small,fire,< 8 px,213,0.6995,0.9953
+mnv3_small,fire,8-16 px,251,0.9243,0.9801
+mnv3_small,fire,> 16 px,698,0.9613,0.9957
+mnv3_small,smoke,< 8 px,12,0.8333,0.8333
+mnv3_small,smoke,8-16 px,43,0.6744,0.6744
+mnv3_small,smoke,> 16 px,761,0.8476,0.9041
+mnv3_large,fire,< 8 px,213,0.7183,0.9812
+mnv3_large,fire,8-16 px,251,0.9044,0.9641
+mnv3_large,fire,> 16 px,698,0.9728,0.9957
+mnv3_large,smoke,< 8 px,12,0.9167,0.9167
+mnv3_large,smoke,8-16 px,43,0.9302,0.9302
+mnv3_large,smoke,> 16 px,761,0.9014,0.9619
