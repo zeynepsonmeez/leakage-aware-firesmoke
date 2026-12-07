@@ -19,7 +19,7 @@ and charts only). Figures in `outputs/figures/` are listed here too, so this is 
 | `figures/fig_results_main.png` | Test macro F1 with 95% bootstrap CI, 3 models x 3 splits | Every model drops on the group-aware split; CIs do not overlap, so the drop is real |
 | `figures/fig_leaked_vs_clean.png` | Random-split models scored on leaked vs clean test images | Same model, same test set: leaked images are much easier (baseline 0.94 vs 0.78) |
 | `figures/fig_recall_by_size.png` | Fire and smoke recall by largest-box size, group-aware test | Tiny fires (< 8 px) reach only ~70% fire recall, but 98-99% still raise an alarm (called smoke) |
-| `figures/fig_false_alarms.png` | False alarm rate on normal images at 90% fire/smoke recall | Color baseline alarms on 42% of sunsets; CNNs on 1-3% of normals; human-picked hard negatives are not hard for CNNs |
+| `figures/fig_false_alarms.png` | False alarm rate on normal images at 90% fire/smoke recall | Color baseline alarms on 43% of sunsets; CNNs ignore clouds and sunsets but fog/haze still fools them (Small: 19% false alarms on fog) |
 | `figures/fig_training_curves.png` | Validation macro F1 per epoch, MobileNetV3-Small and -Large | Group-aware validation plateaus around 0.91-0.92, leaky splits around 0.95-0.97 |
 | `figures/fig_confusion_hsv_rf.png` | Baseline confusion matrices (3 splits) | Smoke and normal are confused on the group-aware split |
 | `figures/fig_confusion_mnv3_small.png` | MobileNetV3-Small confusion matrices | |
