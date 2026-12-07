@@ -42,7 +42,8 @@ python baseline_hsv_rf.py  # HSV histogram + Random Forest, tuned per split on v
 python cache_images.py --short-side 256   # resized image cache for training
 python train_mnv3.py --arch small --split split_grouped   # MobileNetV3 (repeat per arch and split)
 python hard_negative_review.py            # review page for hand-picking hard negatives
-python hard_negative_review.py --import <marks.csv> --label-error-means-none   # metadata/hard_negatives.csv
+python hard_negative_review.py --round2 <round1.csv>     # second review page: images marked "none" in round 1
+python hard_negative_review.py --import <round1.csv> <round2.csv> --label-error-means-none   # metadata/hard_negatives.csv
 python evaluate.py         # all models and splits: tables and figures in outputs/
 ```
 

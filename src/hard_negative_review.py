@@ -27,7 +27,7 @@ HARD_NEGATIVE_CATS = ["cloud", "fog", "sunset"]
 
 PAGE = """<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zor negatif seçimi</title>
+<title>{title}</title>
 <style>
 :root {{ --bg:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --line:#e4e3df; --on:#2a78d6; --onink:#fff; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --bg:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --line:#3a3936; --on:#3987e5; }} }}
@@ -45,7 +45,7 @@ img {{ width:100%; display:block; border-radius:4px; cursor:zoom-in; }}
 figcaption {{ font-size:12px; color:var(--ink2); margin:4px 0; }}
 .btns {{ display:flex; gap:4px; flex-wrap:wrap; }}
 </style></head><body>
-<header><b>Zor negatif seçimi</b>
+<header><b>{title}</b>
 <span class="counts" id="counts"></span>
 <button id="export">CSV indir</button>
 <span class="counts">Görüntüye tıklayınca büyük hali açılır. Seçimler bu tarayıcıda otomatik kaydedilir.</span>
@@ -54,7 +54,7 @@ figcaption {{ font-size:12px; color:var(--ink2); margin:4px 0; }}
 <script>
 const ITEMS = {items};
 const CATS = {cats};
-const KEY = "hardneg-marks-v1";
+const KEY = {key};
 let marks = {{}};
 try {{ marks = JSON.parse(localStorage.getItem(KEY) || "{{}}"); }} catch (e) {{ marks = {{}}; }}
 function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(marks)); }} catch (e) {{}} }}
@@ -98,9 +98,12 @@ document.getElementById("export").onclick = () => {{
 """
 
 
-def build(out):
+def build(out, only=None, categories=CATEGORIES, key="hardneg-marks-v1", title="Zor negatif seçimi"):
+    """Write the review page. `only` restricts it to a set of files (used for a second review round)."""
     m = pd.read_csv(META_DIR / "manifest.csv")
     normals = m[(m["split_grouped"] == "test") & (m["label"] == 0)].sort_values(["group_id", "file"])
+    if only is not None:
+        normals = normals[normals["file"].isin(only)]
     thumbs = out / "img"
     thumbs.mkdir(parents=True, exist_ok=True)
     items = []
@@ -113,17 +116,21 @@ def build(out):
             img = cv2.resize(img, (480, round(h * 480 / w)), interpolation=cv2.INTER_AREA)
             cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tofile(str(dst))
         items.append({"file": f, "name": html.escape(Path(f).stem), "thumb": f"img/{name}"})
-    page = PAGE.format(items=json.dumps(items), cats=json.dumps(CATEGORIES, ensure_ascii=False))
+    page = PAGE.format(items=json.dumps(items), cats=json.dumps(categories, ensure_ascii=False),
+                       key=json.dumps(key), title=html.escape(title))
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"{len(items)} normal test images -> {out / 'index.html'}")
 
 
-def import_marks(path, label_error_means_none=False):
-    marks = pd.read_csv(path)
+def import_marks(paths, label_error_means_none=False):
+    """Combine one or more exported CSVs; for a file marked in several rounds the last round wins."""
+    rounds = [pd.read_csv(p) for p in paths]
     if label_error_means_none:
         # The reviewer used the fourth button for images unrelated to all categories, not for label
         # errors (checked on a random sample: none showed smoke or fire), so it is read as "none".
-        marks["label_error"] = 0
+        for r in rounds:
+            r["label_error"] = 0
+    marks = pd.concat(rounds, ignore_index=True).drop_duplicates("file", keep="last")
     m = pd.read_csv(META_DIR / "manifest.csv")
     allowed = set(m.loc[(m["split_grouped"] == "test") & (m["label"] == 0), "file"])
     unknown = set(marks["file"]) - allowed
@@ -147,13 +154,22 @@ def import_marks(path, label_error_means_none=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--import", dest="import_path", type=str, default=None,
-                        help="CSV exported from the review page")
+    parser.add_argument("--import", dest="import_path", type=str, nargs="+", default=None,
+                        help="CSV(s) exported from the review page, in review order")
     parser.add_argument("--label-error-means-none", action="store_true",
                         help="read the fourth button as 'none of the categories' instead of a label error")
+    parser.add_argument("--round2", type=str, default=None,
+                        help="first-round marks CSV; build a second page with only the images marked "
+                             "'none' (fourth button), using the three hard-negative buttons only")
     args = parser.parse_args()
     if args.import_path:
-        import_marks(Path(args.import_path), args.label_error_means_none)
+        import_marks([Path(p) for p in args.import_path], args.label_error_means_none)
+    elif args.round2:
+        first = pd.read_csv(args.round2)
+        none = first.loc[(first["label_error"] == 1) & (first[HARD_NEGATIVE_CATS].sum(axis=1) == 0), "file"]
+        build(PROCESSED_DIR / "hardneg_review_round2", only=set(none),
+              categories=[c for c in CATEGORIES if c[0] in HARD_NEGATIVE_CATS],
+              key="hardneg-marks-round2", title="Zor negatif seçimi: 2. tur")
     else:
         build(PROCESSED_DIR / "hardneg_review")
 
