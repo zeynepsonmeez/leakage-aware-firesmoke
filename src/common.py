@@ -1,5 +1,9 @@
 """Shared paths and helpers."""
+import os
 from pathlib import Path
+
+# Fixed timestamp in saved PDFs, so that re-running a script reproduces identical figure files
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")
 
 import cv2
 import numpy as np
