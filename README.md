@@ -46,6 +46,8 @@ python hard_negative_review.py --round2 <round1.csv>     # second review page: i
 python hard_negative_review.py --import <round1.csv> <round2.csv> --label-error-means-none   # metadata/hard_negatives.csv
 python evaluate.py         # all models and splits: tables and figures in outputs/
 python error_analysis.py   # error types of MobileNetV3-Large on the group-aware test set
+python label_check.py --draft <draft.csv>   # review page for confident disagreements (label or model error?)
+python label_check.py --import <final.csv>  # metadata/label_check.csv
 ```
 
 `metadata/manifest.csv` is the single index used by every model. Each row is one image with its

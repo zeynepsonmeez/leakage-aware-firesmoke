@@ -1,0 +1,127 @@
+file,verdict_draft,verdict_author,final,source
+test/images/AoF07716.jpg,model_error,model_error,model_error,author
+test/images/WEB09639.jpg,model_error,model_error,model_error,author
+test/images/WEB09792.jpg,model_error,model_error,model_error,author
+test/images/WEB09794.jpg,model_error,model_error,model_error,author
+test/images/WEB10263.jpg,model_error,model_error,model_error,author
+test/images/WEB10347.jpg,model_error,model_error,model_error,author
+train/images/AoF03927.jpg,model_error,model_error,model_error,author
+train/images/AoF03999.jpg,model_error,model_error,model_error,author
+train/images/AoF04000.jpg,model_error,model_error,model_error,author
+train/images/WEB00050.jpg,model_error,model_error,model_error,author
+train/images/WEB00051.jpg,model_error,model_error,model_error,author
+train/images/WEB00052.jpg,model_error,model_error,model_error,author
+train/images/WEB00133.jpg,model_error,model_error,model_error,author
+train/images/WEB00156.jpg,unsure,model_error,model_error,author
+train/images/WEB00725.jpg,unsure,model_error,model_error,author
+train/images/WEB00762.jpg,model_error,model_error,model_error,author
+train/images/WEB00764.jpg,model_error,model_error,model_error,author
+train/images/WEB00766.jpg,model_error,model_error,model_error,author
+train/images/WEB01284.jpg,model_error,model_error,model_error,author
+train/images/WEB01285.jpg,model_error,model_error,model_error,author
+train/images/WEB01289.jpg,model_error,model_error,model_error,author
+train/images/WEB01290.jpg,model_error,model_error,model_error,author
+train/images/WEB01291.jpg,model_error,model_error,model_error,author
+train/images/WEB01292.jpg,model_error,model_error,model_error,author
+train/images/WEB02250.jpg,model_error,model_error,model_error,author
+train/images/WEB02270.jpg,model_error,model_error,model_error,author
+train/images/WEB02664.jpg,model_error,model_error,model_error,author
+train/images/WEB02734.jpg,model_error,model_error,model_error,author
+train/images/WEB02846.jpg,model_error,model_error,model_error,author
+train/images/WEB02854.jpg,model_error,model_error,model_error,author
+train/images/WEB03319.jpg,model_error,model_error,model_error,author
+train/images/WEB03523.jpg,model_error,model_error,model_error,author
+train/images/WEB09048.jpg,unsure,model_error,model_error,author
+test/images/WEB10514.jpg,model_error,model_error,model_error,author
+test/images/WEB10516.jpg,model_error,model_error,model_error,author
+test/images/WEB11042.jpg,unsure,model_error,model_error,author
+test/images/WEB11696.jpg,unsure,unsure,unsure,author
+test/images/WEB11738.jpg,unsure,model_error,model_error,author
+train/images/PublicDataset00138.jpg,model_error,label_error,label_error,author
+train/images/WEB03767.jpg,model_error,model_error,model_error,author
+train/images/WEB04146.jpg,model_error,model_error,model_error,author
+train/images/WEB04368.jpg,model_error,model_error,model_error,author
+train/images/WEB04977.jpg,model_error,model_error,model_error,author
+train/images/WEB05377.jpg,model_error,model_error,model_error,author
+train/images/WEB06723.jpg,unsure,model_error,model_error,author
+train/images/WEB07313.jpg,model_error,,model_error,draft accepted
+train/images/WEB07659.jpg,model_error,model_error,model_error,author
+train/images/WEB08580.jpg,unsure,label_error,label_error,author
+train/images/WEB09350.jpg,model_error,model_error,model_error,author
+train/images/WEB09387.jpg,model_error,model_error,model_error,author
+test/images/PublicDataset01280.jpg,model_error,label_error,model_error,draft (author asked)
+test/images/WEB10979.jpg,model_error,model_error,model_error,author
+test/images/WEB11080.jpg,model_error,model_error,model_error,author
+test/images/WEB11207.jpg,model_error,unsure,unsure,author
+test/images/WEB11219.jpg,model_error,model_error,model_error,author
+test/images/WEB11227.jpg,model_error,model_error,model_error,author
+test/images/WEB11303.jpg,model_error,model_error,model_error,author
+test/images/WEB11438.jpg,model_error,model_error,model_error,author
+test/images/WEB11532.jpg,model_error,model_error,model_error,author
+test/images/WEB11617.jpg,model_error,model_error,model_error,author
+test/images/WEB11782.jpg,model_error,model_error,model_error,author
+train/images/AoF04401.jpg,unsure,label_error,label_error,author
+train/images/AoF04402.jpg,unsure,label_error,label_error,author
+train/images/AoF04407.jpg,unsure,label_error,label_error,author
+train/images/AoF04408.jpg,unsure,label_error,label_error,author
+train/images/AoF04409.jpg,unsure,label_error,label_error,author
+train/images/AoF04410.jpg,unsure,label_error,label_error,author
+train/images/AoF04418.jpg,unsure,label_error,label_error,author
+train/images/AoF04420.jpg,unsure,label_error,label_error,author
+train/images/AoF04421.jpg,unsure,label_error,label_error,author
+train/images/AoF05083.jpg,model_error,model_error,model_error,author
+train/images/AoF05135.jpg,unsure,label_error,label_error,author
+train/images/PublicDataset00556.jpg,model_error,,model_error,draft accepted
+train/images/PublicDataset00650.jpg,model_error,,model_error,draft accepted
+train/images/PublicDataset00652.jpg,model_error,,model_error,draft accepted
+train/images/PublicDataset00655.jpg,model_error,,model_error,draft accepted
+train/images/PublicDataset00657.jpg,model_error,,model_error,draft accepted
+train/images/PublicDataset00658.jpg,model_error,,model_error,draft accepted
+train/images/PublicDataset00685.jpg,label_error,,label_error,draft accepted
+train/images/WEB02535.jpg,unsure,,unsure,draft accepted
+train/images/WEB04219.jpg,label_error,,label_error,draft accepted
+train/images/WEB04259.jpg,model_error,,model_error,draft accepted
+train/images/WEB04805.jpg,label_error,,label_error,draft accepted
+train/images/WEB04921.jpg,label_error,,label_error,draft accepted
+train/images/WEB05461.jpg,model_error,,model_error,draft accepted
+train/images/WEB06016.jpg,label_error,,label_error,draft accepted
+train/images/WEB06032.jpg,model_error,,model_error,draft accepted
+train/images/WEB06057.jpg,label_error,,label_error,draft accepted
+train/images/WEB06181.jpg,unsure,,unsure,draft accepted
+train/images/WEB06201.jpg,model_error,,model_error,draft accepted
+train/images/WEB06209.jpg,model_error,,model_error,draft accepted
+train/images/WEB06262.jpg,model_error,,model_error,draft accepted
+train/images/WEB06336.jpg,model_error,,model_error,draft accepted
+train/images/WEB06347.jpg,model_error,,model_error,draft accepted
+train/images/WEB06372.jpg,model_error,,model_error,draft accepted
+train/images/WEB06576.jpg,unsure,,unsure,draft accepted
+train/images/WEB06716.jpg,model_error,,model_error,draft accepted
+train/images/WEB07080.jpg,unsure,,unsure,draft accepted
+train/images/WEB07085.jpg,model_error,,model_error,draft accepted
+train/images/WEB07086.jpg,model_error,,model_error,draft accepted
+train/images/WEB07124.jpg,model_error,,model_error,draft accepted
+train/images/WEB07129.jpg,model_error,,model_error,draft accepted
+train/images/WEB07130.jpg,model_error,,model_error,draft accepted
+train/images/WEB07884.jpg,model_error,,model_error,draft accepted
+train/images/WEB07900.jpg,model_error,,model_error,draft accepted
+train/images/WEB08321.jpg,model_error,,model_error,draft accepted
+train/images/WEB08322.jpg,model_error,,model_error,draft accepted
+train/images/WEB08375.jpg,model_error,,model_error,draft accepted
+train/images/WEB08476.jpg,model_error,,model_error,draft accepted
+train/images/WEB08567.jpg,label_error,,label_error,draft accepted
+train/images/WEB08668.jpg,label_error,,label_error,draft accepted
+train/images/WEB08715.jpg,model_error,,model_error,draft accepted
+train/images/WEB08717.jpg,model_error,,model_error,draft accepted
+train/images/WEB08779.jpg,model_error,,model_error,draft accepted
+train/images/WEB08806.jpg,label_error,,label_error,draft accepted
+train/images/WEB08895.jpg,model_error,,model_error,draft accepted
+train/images/WEB08900.jpg,model_error,,model_error,draft accepted
+train/images/WEB08908.jpg,unsure,,unsure,draft accepted
+train/images/WEB09023.jpg,model_error,,model_error,draft accepted
+train/images/WEB09034.jpg,model_error,,model_error,draft accepted
+train/images/WEB09068.jpg,model_error,,model_error,draft accepted
+train/images/WEB09071.jpg,unsure,,unsure,draft accepted
+train/images/WEB09283.jpg,model_error,,model_error,draft accepted
+train/images/WEB09376.jpg,model_error,,model_error,draft accepted
+train/images/WEB09393.jpg,model_error,,model_error,draft accepted
+train/images/WEB09441.jpg,model_error,,model_error,draft accepted
