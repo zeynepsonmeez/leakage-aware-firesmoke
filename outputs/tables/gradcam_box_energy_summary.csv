@@ -1,0 +1,5 @@
+class,dark,n,median_box_area_share,median_cam_share_in_box,median_ratio,share_mostly_outside
+fire,False,662,0.04815,0.17950001,3.686,0.8746
+fire,True,397,0.0081,0.05,5.719,0.9849
+smoke,False,727,0.202,0.6017,2.494,0.4003
+smoke,True,10,0.23465,0.47145,2.3105,0.6

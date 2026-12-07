@@ -48,6 +48,7 @@ python evaluate.py         # all models and splits: tables and figures in output
 python error_analysis.py   # error types of MobileNetV3-Large on the group-aware test set
 python label_check.py --draft <draft.csv>   # review page for confident disagreements (label or model error?)
 python label_check.py --import <final.csv>  # metadata/label_check.csv
+python gradcam.py          # Grad-CAM examples and share of attention inside label boxes
 ```
 
 `metadata/manifest.csv` is the single index used by every model. Each row is one image with its

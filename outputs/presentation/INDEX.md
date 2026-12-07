@@ -24,3 +24,6 @@ and charts only). Figures in `outputs/figures/` are listed here too, so this is 
 | `figures/fig_confusion_hsv_rf.png` | Baseline confusion matrices (3 splits) | Smoke and normal are confused on the group-aware split |
 | `figures/fig_confusion_mnv3_small.png` | MobileNetV3-Small confusion matrices | |
 | `figures/fig_confusion_mnv3_large.png` | MobileNetV3-Large confusion matrices | |
+| `figures/fig_gradcam_box_energy.png` | Share of Grad-CAM inside label boxes vs box area, fire/smoke x day/night | The model looks at the flames and smoke: attention inside boxes is 2.5-6x their area, and even more concentrated at night, so no "dark means fire" shortcut |
+| `presentation/gradcam_examples.png` | Grad-CAM on correct, false-alarm, missed and mislabeled examples | Correct: heat on flames/smoke. Fog false alarm: heat on the cloud bank. Missed smoke column: attention spread to sea and sky |
+| `presentation/label_check_changes.png` | The 20 draft verdicts the author changed in the label check | Night glows judged as fire; draft "unsure" cases resolved by the author |
