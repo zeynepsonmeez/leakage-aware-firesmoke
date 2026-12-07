@@ -1,0 +1,127 @@
+file,label,pred,p_pred,error,verdict,reason
+test/images/AoF07716.jpg,0,1,0.9685,false alarm,model_error,"buğulu/kirli kamera camı; duman yok, etiket doğru"
+test/images/WEB09639.jpg,0,1,0.9674,false alarm,model_error,fırtına bulutu ve gökkuşağı; duman yok
+test/images/WEB09792.jpg,0,1,0.9688,false alarm,model_error,tepeye çökmüş alçak bulut/sis; duman yok
+test/images/WEB09794.jpg,0,1,0.994,false alarm,model_error,tepeye çökmüş alçak bulut/sis; duman yok
+test/images/WEB10263.jpg,0,2,0.9964,false alarm,model_error,yapraklar arasından güneş; ateş yok
+test/images/WEB10347.jpg,0,1,0.9512,false alarm,model_error,beyaz çiçekli ağaç; duman yok
+train/images/AoF03927.jpg,0,1,0.9511,false alarm,model_error,"buğulu/kirli kamera camı; duman yok, etiket doğru"
+train/images/AoF03999.jpg,0,1,0.9773,false alarm,model_error,"buğulu/kirli kamera camı; duman yok, etiket doğru"
+train/images/AoF04000.jpg,0,1,0.9712,false alarm,model_error,"buğulu/kirli kamera camı; duman yok, etiket doğru"
+train/images/WEB00050.jpg,0,1,0.9663,false alarm,model_error,uzak dağlarda pus; görünür duman yok
+train/images/WEB00051.jpg,0,1,0.9987,false alarm,model_error,uzak dağlarda pus; görünür duman yok
+train/images/WEB00052.jpg,0,1,0.992,false alarm,model_error,uzak dağlarda pus; görünür duman yok
+train/images/WEB00133.jpg,0,1,0.9897,false alarm,model_error,uzak dağlarda pus; görünür duman yok
+train/images/WEB00156.jpg,0,1,0.9987,false alarm,unsure,"kahverengi pus; uzak bir duman olabilir, emin olunamıyor"
+train/images/WEB00725.jpg,0,1,0.9592,false alarm,unsure,görüntü neredeyse tamamen karanlık
+train/images/WEB00762.jpg,0,1,0.9608,false alarm,model_error,fırtına bulutu ve gökkuşağı; duman yok
+train/images/WEB00764.jpg,0,1,0.9906,false alarm,model_error,fırtına bulutu ve gökkuşağı; duman yok
+train/images/WEB00766.jpg,0,1,0.9902,false alarm,model_error,fırtına bulutu ve gökkuşağı; duman yok
+train/images/WEB01284.jpg,0,1,0.9916,false alarm,model_error,tepeye çökmüş alçak bulut/sis; duman yok
+train/images/WEB01285.jpg,0,1,0.9901,false alarm,model_error,tepeye çökmüş alçak bulut/sis; duman yok
+train/images/WEB01289.jpg,0,1,0.9886,false alarm,model_error,tepeye çökmüş alçak bulut/sis; duman yok
+train/images/WEB01290.jpg,0,1,0.9617,false alarm,model_error,tepeye çökmüş alçak bulut/sis; duman yok
+train/images/WEB01291.jpg,0,1,0.9957,false alarm,model_error,tepeye çökmüş alçak bulut/sis; duman yok
+train/images/WEB01292.jpg,0,1,0.951,false alarm,model_error,tepeye çökmüş alçak bulut/sis; duman yok
+train/images/WEB02250.jpg,0,1,0.9976,false alarm,model_error,sis; duman yok
+train/images/WEB02270.jpg,0,1,0.988,false alarm,model_error,sis; duman yok
+train/images/WEB02664.jpg,0,1,0.99,false alarm,model_error,açık gökyüzünde bulutlar; duman yok
+train/images/WEB02734.jpg,0,1,0.9988,false alarm,model_error,"bulutlu gökyüzü, karşı ışık; duman yok"
+train/images/WEB02846.jpg,0,1,0.9939,false alarm,model_error,açık gökyüzünde bulutlar; duman yok
+train/images/WEB02854.jpg,0,1,0.9996,false alarm,model_error,"bulutlu gökyüzü, karşı ışık; duman yok"
+train/images/WEB03319.jpg,0,1,0.9973,false alarm,model_error,açık gökyüzünde bulutlar; duman yok
+train/images/WEB03523.jpg,0,1,0.964,false alarm,model_error,şehir meydanı; duman yok
+train/images/WEB09048.jpg,0,1,1.0,false alarm,unsure,kolaj; ortadaki panelde duman mı bulut mu seçilemiyor
+test/images/WEB10514.jpg,2,0,0.9612,missed,model_error,"iç mekân gaz alevleri; etiket doğru, açık alan dışı"
+test/images/WEB10516.jpg,2,0,0.9998,missed,model_error,"iç mekân gaz alevleri; etiket doğru, açık alan dışı"
+test/images/WEB11042.jpg,1,0,0.9999,missed,unsure,gün batımında ağaç; kutuda duman seçilemiyor
+test/images/WEB11696.jpg,1,0,1.0,missed,unsure,duman kutusu çok küçük; duman seçilemiyor
+test/images/WEB11738.jpg,1,0,0.9943,missed,unsure,duman kutusu çok küçük; duman seçilemiyor
+train/images/PublicDataset00138.jpg,1,0,0.9903,missed,model_error,ufukta duman şeridi var; etiket doğru
+train/images/WEB03767.jpg,2,0,0.9571,missed,model_error,gece tepede görünür alev hattı; etiket doğru
+train/images/WEB04146.jpg,2,0,0.9875,missed,model_error,"iç mekân gaz alevleri; etiket doğru, açık alan dışı"
+train/images/WEB04368.jpg,2,0,0.9901,missed,model_error,uzakta küçük alevler ve duman kutulu; etiket doğru
+train/images/WEB04977.jpg,2,0,0.9613,missed,model_error,gece tepede görünür alev hattı; etiket doğru
+train/images/WEB05377.jpg,2,0,0.9835,missed,model_error,tüp deposunda görünür alev; etiket doğru
+train/images/WEB06723.jpg,1,0,0.9992,missed,unsure,gün batımında küçük kutu; ince bir duman olabilir
+train/images/WEB07313.jpg,2,0,0.982,missed,model_error,denizde büyük duman sütunu ve alev; açık model hatası
+train/images/WEB07659.jpg,1,0,0.9823,missed,model_error,kasaba üstünde duman var; etiket doğru
+train/images/WEB08580.jpg,1,0,0.9998,missed,unsure,gece gökyüzünde büyük kutu; duman seçilemiyor
+train/images/WEB09350.jpg,1,0,0.999,missed,model_error,küçük duman bulutu görünüyor; etiket doğru
+train/images/WEB09387.jpg,1,0,0.9882,missed,model_error,küçük duman bulutu görünüyor; etiket doğru
+test/images/PublicDataset01280.jpg,2,1,1.0,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+test/images/WEB10979.jpg,1,2,0.9582,wrong type,model_error,"büyük siyah duman, alev görünmüyor; etiket duman doğru"
+test/images/WEB11080.jpg,2,1,1.0,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+test/images/WEB11207.jpg,2,1,0.9887,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+test/images/WEB11219.jpg,2,1,0.9549,wrong type,model_error,"otoyolda uzak küçük yangın; ateş kutusu var, etiket doğru"
+test/images/WEB11227.jpg,2,1,0.9991,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+test/images/WEB11303.jpg,2,1,1.0,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+test/images/WEB11438.jpg,2,1,0.9923,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+test/images/WEB11532.jpg,2,1,0.9678,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+test/images/WEB11617.jpg,2,1,1.0,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+test/images/WEB11782.jpg,2,1,0.9956,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/AoF04401.jpg,1,2,0.9983,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/AoF04402.jpg,1,2,0.994,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/AoF04407.jpg,1,2,0.9996,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/AoF04408.jpg,1,2,0.9998,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/AoF04409.jpg,1,2,0.9994,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/AoF04410.jpg,1,2,0.9964,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/AoF04418.jpg,1,2,0.9772,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/AoF04420.jpg,1,2,0.9863,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/AoF04421.jpg,1,2,0.9872,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/AoF05083.jpg,2,1,0.9998,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/AoF05135.jpg,1,2,0.9725,wrong type,unsure,"gece parlak pembe-beyaz parıltı; alev olabilir, duman etiketi tartışmalı"
+train/images/PublicDataset00556.jpg,2,1,0.9984,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/PublicDataset00650.jpg,2,1,0.9592,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/PublicDataset00652.jpg,2,1,0.9986,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/PublicDataset00655.jpg,2,1,0.9918,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/PublicDataset00657.jpg,2,1,0.9978,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/PublicDataset00658.jpg,2,1,0.9953,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/PublicDataset00685.jpg,2,1,0.9886,wrong type,label_error,"ateş kutusu beyaz duman bulutunun üstünde; alev yok, duman olmalı"
+train/images/WEB02535.jpg,2,1,0.9927,wrong type,unsure,ufukta küçük ateş kutusu; alev seçilemiyor
+train/images/WEB04219.jpg,1,2,1.0,wrong type,label_error,açıkça büyük alevler var ama yalnızca duman kutusu; ateş eksik
+train/images/WEB04259.jpg,2,1,0.9927,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB04805.jpg,1,2,1.0,wrong type,label_error,açıkça büyük alevler var ama yalnızca duman kutusu; ateş eksik
+train/images/WEB04921.jpg,1,2,0.9998,wrong type,label_error,açıkça büyük alevler var ama yalnızca duman kutusu; ateş eksik
+train/images/WEB05461.jpg,2,1,0.9665,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB06016.jpg,1,2,1.0,wrong type,label_error,açıkça büyük alevler var ama yalnızca duman kutusu; ateş eksik
+train/images/WEB06032.jpg,2,1,0.9511,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB06057.jpg,2,1,1.0,wrong type,label_error,ateş kutuları siyah duman sütunlarının üstünde; alev görünmüyor
+train/images/WEB06181.jpg,1,2,0.9708,wrong type,unsure,"çimlerin üstünde duman kutusu; duman seçilemiyor, model de yanlış"
+train/images/WEB06201.jpg,2,1,1.0,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB06209.jpg,2,1,0.9999,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB06262.jpg,2,1,0.9903,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB06336.jpg,2,1,0.9944,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB06347.jpg,2,1,0.9992,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB06372.jpg,2,1,0.9874,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB06576.jpg,2,1,1.0,wrong type,unsure,ateş kutusu bütün duman sütununu kaplıyor; dipte alev olabilir
+train/images/WEB06716.jpg,2,1,0.9821,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB07080.jpg,1,2,0.9647,wrong type,unsure,aynı sahnenin diğer karelerinde ateş kutusu var; bu karede alev seçilemiyor
+train/images/WEB07085.jpg,2,1,0.9996,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB07086.jpg,2,1,0.9784,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB07124.jpg,2,1,0.9998,wrong type,model_error,"otoyolda uzak küçük yangın; ateş kutusu var, etiket doğru"
+train/images/WEB07129.jpg,2,1,0.9995,wrong type,model_error,"otoyolda uzak küçük yangın; ateş kutusu var, etiket doğru"
+train/images/WEB07130.jpg,2,1,0.9997,wrong type,model_error,"otoyolda uzak küçük yangın; ateş kutusu var, etiket doğru"
+train/images/WEB07884.jpg,2,1,0.9992,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB07900.jpg,2,1,0.9934,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB08321.jpg,2,1,0.9725,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB08322.jpg,2,1,0.9988,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB08375.jpg,2,1,0.9999,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB08476.jpg,2,1,0.9994,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB08567.jpg,1,2,0.999,wrong type,label_error,kara dumanın altında turuncu alev görünüyor ama yalnızca duman etiketi
+train/images/WEB08668.jpg,1,2,0.9937,wrong type,label_error,kara dumanın altında turuncu alev görünüyor ama yalnızca duman etiketi
+train/images/WEB08715.jpg,2,1,0.9946,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB08717.jpg,2,1,0.9834,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB08779.jpg,2,1,0.9976,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB08806.jpg,1,2,0.9998,wrong type,label_error,alev duman kutusuyla işaretlenmiş; ateş olmalı
+train/images/WEB08895.jpg,2,1,0.9507,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB08900.jpg,2,1,0.9848,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB08908.jpg,1,2,0.9983,wrong type,unsure,yolda araç yangını; alev seçilemiyor
+train/images/WEB09023.jpg,2,1,0.9979,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB09034.jpg,2,1,0.9974,wrong type,model_error,görünür alev kutulu; etiket ateş doğru
+train/images/WEB09068.jpg,2,1,1.0,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB09071.jpg,1,2,0.9814,wrong type,unsure,turuncu ışık alev mi gün batımı mı seçilemiyor
+train/images/WEB09283.jpg,2,1,0.9995,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru
+train/images/WEB09376.jpg,1,2,0.9541,wrong type,model_error,"koyu duman, ufuktaki turuncu ışık gün batımı; etiket doğru"
+train/images/WEB09393.jpg,1,2,0.958,wrong type,model_error,"gece itfaiye ışıkları; ateş yok, etiket doğru"
+train/images/WEB09441.jpg,2,1,0.9556,wrong type,model_error,büyük duman içinde küçük ateş kutusu; kurala göre etiket ateş doğru

@@ -57,6 +57,8 @@ const CATS = {cats};
 const KEY = {key};
 let marks = {{}};
 try {{ marks = JSON.parse(localStorage.getItem(KEY) || "{{}}"); }} catch (e) {{ marks = {{}}; }}
+// Pre-filled suggestions (if any) are used until the reviewer changes something
+if (!Object.keys(marks).length) marks = JSON.parse(JSON.stringify({initial}));
 function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(marks)); }} catch (e) {{}} }}
 function updateCounts() {{
   const n = CATS.map(([k, name]) => name + ": " + Object.values(marks).filter(m => m[k]).length);
@@ -117,7 +119,7 @@ def build(out, only=None, categories=CATEGORIES, key="hardneg-marks-v1", title="
             cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tofile(str(dst))
         items.append({"file": f, "name": html.escape(Path(f).stem), "thumb": f"img/{name}"})
     page = PAGE.format(items=json.dumps(items), cats=json.dumps(categories, ensure_ascii=False),
-                       key=json.dumps(key), title=html.escape(title))
+                       key=json.dumps(key), title=html.escape(title), initial="{}")
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"{len(items)} normal test images -> {out / 'index.html'}")
 
