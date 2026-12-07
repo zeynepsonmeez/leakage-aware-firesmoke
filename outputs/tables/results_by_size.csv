@@ -17,3 +17,9 @@ mnv3_large,fire,> 16 px,698,0.9728,0.9957
 mnv3_large,smoke,< 8 px,12,0.9167,0.9167
 mnv3_large,smoke,8-16 px,43,0.9302,0.9302
 mnv3_large,smoke,> 16 px,761,0.9014,0.9619
+mnv3_large_384,fire,< 8 px,213,0.7793,0.9859
+mnv3_large_384,fire,8-16 px,251,0.9402,0.988
+mnv3_large_384,fire,> 16 px,698,0.9814,1.0
+mnv3_large_384,smoke,< 8 px,12,0.8333,0.8333
+mnv3_large_384,smoke,8-16 px,43,0.8372,0.8372
+mnv3_large_384,smoke,> 16 px,761,0.8909,0.9435

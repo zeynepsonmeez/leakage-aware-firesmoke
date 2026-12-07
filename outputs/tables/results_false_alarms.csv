@@ -26,3 +26,12 @@ mnv3_large,non-dark normals,1050,0.9944,0.0114,0.0057,0.0971
 mnv3_large,hard: cloud,472,0.9944,0.0127,0.0021,0.0657
 mnv3_large,hard: fog,175,0.9944,0.0171,0.0,0.2343
 mnv3_large,hard: sunset,301,0.9944,0.0033,0.0033,0.0432
+mnv3_large_384,positives (fire+smoke),1978,0.9956,0.8938,0.5698,0.4009
+mnv3_large_384,all normals,1172,0.9956,0.0051,0.0162,0.041
+mnv3_large_384,hard negatives,823,0.9956,0.0024,0.0085,0.0134
+mnv3_large_384,other normals,349,0.9956,0.0115,0.0344,0.106
+mnv3_large_384,dark normals,122,0.9956,0.0,0.0328,0.0082
+mnv3_large_384,non-dark normals,1050,0.9956,0.0057,0.0143,0.0448
+mnv3_large_384,hard: cloud,472,0.9956,0.0021,0.0021,0.0127
+mnv3_large_384,hard: fog,175,0.9956,0.0057,0.0229,0.0114
+mnv3_large_384,hard: sunset,301,0.9956,0.0,0.01,0.01

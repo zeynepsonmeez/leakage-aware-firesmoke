@@ -1,0 +1,4 @@
+model_a,model_b,split,macro_f1_a,macro_f1_b,difference,diff_lo,diff_hi,share_boot_le_0
+mnv3_small,mnv3_large,split_grouped,0.8831,0.9,0.0169,-0.027,0.0646,0.288
+hsv_rf,mnv3_small,split_grouped,0.7833,0.8831,0.0998,0.0394,0.1493,0.002
+mnv3_large,mnv3_large_384,split_grouped,0.9,0.9208,0.0208,-0.0071,0.0494,0.073

@@ -25,8 +25,9 @@ from common import CLASS_NAMES, META_DIR, ROOT
 from group_images import hamming
 from metrics import INK, INK_2, PROB_COLS, SPLIT_NAMES, plot_confusions
 
-MODELS = {"hsv_rf": "HSV + Random Forest", "mnv3_small": "MobileNetV3-Small", "mnv3_large": "MobileNetV3-Large"}
-MODEL_COLORS = {"hsv_rf": "#9b9a94", "mnv3_small": "#7aa7e0", "mnv3_large": "#1f5fae"}
+MODELS = {"hsv_rf": "HSV + Random Forest", "mnv3_small": "MobileNetV3-Small", "mnv3_large": "MobileNetV3-Large",
+          "mnv3_large_384": "MobileNetV3-Large 384"}  # 384 x 384 input, group-aware split only
+MODEL_COLORS = {"hsv_rf": "#9b9a94", "mnv3_small": "#7aa7e0", "mnv3_large": "#1f5fae", "mnv3_large_384": "#0b2f5e"}
 SPLITS = ["split_official", "split_random", "split_grouped"]
 SPLIT_COLORS = {"split_official": "#2a78d6", "split_random": "#eb6834", "split_grouped": "#1baf7a"}
 GRID = "#e4e3df"
@@ -173,6 +174,28 @@ def plot_leaked_clean(lc, res):
     save(fig, "fig_leaked_vs_clean")
 
 
+def paired_difference(model_a, model_b, group_of, n_boot, rng, split="split_grouped"):
+    """Macro F1 of model_b minus model_a on the same test images, with a paired cluster-bootstrap CI."""
+    a, b = load(model_a, split, "test"), load(model_b, split, "test")
+    if a is None or b is None:
+        return None
+    b = b.set_index("file").loc[a["file"]].reset_index()
+    y = a["label"].to_numpy()
+    pa, pb = a[PROB_COLS].to_numpy().argmax(1), b[PROB_COLS].to_numpy().argmax(1)
+    _, inverse = np.unique(a["file"].map(group_of).to_numpy(), return_inverse=True)
+    members = [np.flatnonzero(inverse == g) for g in range(inverse.max() + 1)]
+    diffs = []
+    for _ in range(n_boot):
+        idx = np.concatenate([members[g] for g in rng.integers(0, len(members), size=len(members))])
+        diffs.append(macro_f1(y[idx], pb[idx]) - macro_f1(y[idx], pa[idx]))
+    diffs = np.array(diffs)
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    return {"model_a": model_a, "model_b": model_b, "split": split,
+            "macro_f1_a": round(macro_f1(y, pa), 4), "macro_f1_b": round(macro_f1(y, pb), 4),
+            "difference": round(macro_f1(y, pb) - macro_f1(y, pa), 4), "diff_lo": round(lo, 4), "diff_hi": round(hi, 4),
+            "share_boot_le_0": round((diffs <= 0).mean(), 4)}
+
+
 def recall_by_size(manifest, input_size=224):
     side = manifest.set_index("file")["label_box_side"] * input_size
     rows = []
@@ -302,6 +325,13 @@ def main():
     lc = leaked_clean(manifest, hashes, dark, args.n_boot, rng)
     lc.to_csv(tables / "results_leaked_clean.csv", index=False)
     print("\nLeaked vs clean test images:\n" + lc.to_string(index=False))
+    # Paired comparisons on the group-aware test set; own generator so other results stay unchanged
+    pair_rng = np.random.default_rng(args.seed + 2)
+    pairs = [paired_difference(a, b, group_of, args.n_boot, pair_rng)
+             for a, b in (("mnv3_small", "mnv3_large"), ("hsv_rf", "mnv3_small"), ("mnv3_large", "mnv3_large_384"))]
+    pairs = pd.DataFrame([p for p in pairs if p])
+    pairs.to_csv(tables / "results_paired.csv", index=False)
+    print("\nPaired differences (group-aware test, cluster bootstrap):\n" + pairs.to_string(index=False))
     bs = recall_by_size(manifest)
     bs.to_csv(tables / "results_by_size.csv", index=False)
     print("\nRecall by object size (group-aware test):\n" + bs.to_string(index=False))
