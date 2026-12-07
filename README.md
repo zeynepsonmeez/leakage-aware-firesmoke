@@ -40,7 +40,9 @@ python make_splits.py      # official, random and group-aware splits (metadata/m
 python eda.py              # exploratory figures and tables (outputs/)
 python baseline_hsv_rf.py  # HSV histogram + Random Forest, tuned per split on val (outputs/preds/hsv_rf/)
 python cache_images.py --short-side 256   # resized image cache for training
-python train_mnv3.py --arch small --split split_grouped   # MobileNetV3 (repeat per arch and split)
+python train_mnv3.py --arch small --split split_grouped   # MobileNetV3: run for small/large x 3 splits
+python cache_images.py --short-side 432                    # cache for the 384 x 384 run
+python train_mnv3.py --arch large --split split_grouped --size 384 --cache 432
 python hard_negative_review.py            # review page for hand-picking hard negatives
 python hard_negative_review.py --round2 <round1.csv>     # second review page: images marked "none" in round 1
 python hard_negative_review.py --import <round1.csv> <round2.csv> --label-error-means-none   # metadata/hard_negatives.csv
@@ -75,25 +77,47 @@ the frame by less than 0.1 are clipped to [0, 1] instead of being discarded.
 
 All random steps use seed 42.
 
-## Planned experiments
+## Results
 
-Main experiments, each trained on the three splits:
+All numbers are on the test set; "group-aware" is the leakage-free split. Tables are in `outputs/tables/`,
+figures in `outputs/figures/`.
 
-- HSV color histogram + Random Forest (baseline)
-- MobileNetV3-Small and MobileNetV3-Large, ImageNet-pretrained, 224 x 224 input
+**Leakage.** With pHash distance <= 10, 54.8% of the (non-dark) official test images and 54.6% of the
+random-split test images have a near-duplicate in training; on the group-aware split it is 1.7%
+(`split_leakage.csv`, `fig_leakage_curve`).
 
-Additional analyses:
+**Main results** (macro F1; 95% CI from a bootstrap over near-duplicate groups; `results_main.csv`,
+`fig_results_main`):
 
-- **Input resolution:** MobileNetV3 at 224 x 224 vs 384 x 384, because 12% of fire images have a
-  largest flame box shorter than 8 px at 224 x 224
-- **Recall by object size:** recall per bin of `label_box_side` (below 8 px, 8-16 px, above 16 px at
-  the input resolution)
-- **Leaked vs clean test images:** the random-split model evaluated separately on test images that do
-  and do not have a training near-duplicate, which isolates the effect of leakage from differences in
-  test-set composition
-- **Hard negatives:** false alarm rate on normal test images showing clouds, fog or sunsets, at the
-  threshold where 90% of validation fire and smoke images raise an alarm (alarm score = 1 - p(normal))
-- **Label noise:** test images where the model confidently disagrees with the label, checked by hand
+| Model | Official | Random | Group-aware |
+|---|---|---|---|
+| HSV histogram + Random Forest | 0.876 | 0.882 | 0.783 [0.752, 0.811] |
+| MobileNetV3-Small | 0.951 | 0.939 | 0.883 [0.842, 0.917] |
+| MobileNetV3-Large | 0.963 | 0.955 | 0.900 [0.875, 0.921] |
+| MobileNetV3-Large, 384 x 384 | - | - | 0.921 [0.892, 0.943] |
+
+- **Leakage vs test-set composition.** The same random-split model scores much higher on test images
+  that have a training near-duplicate than on those that do not: 0.937 vs 0.780 (baseline), 0.955 vs
+  0.909 (Small), 0.970 vs 0.931 (Large) (`results_leaked_clean.csv`, `fig_leaked_vs_clean`).
+- **Paired differences on the group-aware test set** (`results_paired.csv`): Small - baseline
+  +0.100 [0.039, 0.149]; Large - Small +0.017 [-0.027, 0.065]; Large 384 - Large 224 +0.021
+  [-0.007, 0.049]. Only the CNN-vs-baseline gap is significant.
+- **Object size.** Fire recall is about 0.70-0.72 for flames shorter than 8 px at 224 x 224 (0.78 at
+  384 x 384), but 98-99% of these images still raise an alarm, mostly as smoke (`results_by_size.csv`).
+- **False alarms** at the threshold where 90% of validation fire/smoke images alarm, on 823 hand-picked
+  hard negatives (`results_false_alarms.csv`, `fig_false_alarms`): the baseline alarms on 43% of
+  sunsets and 29% of clouds; the CNNs on at most 1-2% of clouds and sunsets, but MobileNetV3-Small
+  alarms on 19% of fog/haze images.
+- **Label noise.** Of the 126 test images that MobileNetV3-Large gets wrong with probability >= 0.95,
+  21 (17%) are label errors, mostly visible flames annotated only as smoke (`metadata/label_check.csv`;
+  draft verdicts by an AI assistant, all 126 reviewed by the author, who changed 19).
+- **Grad-CAM.** On correctly classified fire images, the share of attention inside the fire boxes is
+  3.7x their area by day and 5.7x by night, so there is no sign of a "dark means fire" shortcut
+  (`gradcam_box_energy_summary.csv`, `fig_gradcam_box_energy`).
+
+**Reproducibility.** Every step except MobileNetV3 training is deterministic (seed 42) and was re-run
+from scratch to identical tables. GPU training is not bit-exact; predictions of the trained models are
+in `outputs/preds/` and the weights are kept locally (`outputs/models/`, not tracked).
 
 ## Relation to prior work
 
@@ -110,11 +134,16 @@ for a "dark means fire" shortcut.
 ## Project structure
 
 ```
-data/raw/          D-Fire images and YOLO labels (not tracked)
-data/processed/    resized image cache (not tracked)
-src/               pipeline scripts
-notebooks/         exploratory data analysis
-outputs/           predictions, tables and figures
+data/raw/              D-Fire images and YOLO labels (not tracked)
+data/processed/        resized image caches, HSV features, review pages (not tracked)
+metadata/              labels, groups, manifest.csv (splits), hard negatives, label check
+metadata/review/       raw exports of the hand reviews (hard negatives, label check)
+src/                   pipeline scripts
+outputs/preds/         validation and test probabilities of every model
+outputs/tables/        result tables
+outputs/figures/       figures (PNG and PDF)
+outputs/logs/          per-epoch training history
+outputs/presentation/  figure index; images with dataset pictures stay local (not tracked)
 ```
 
 ## References
