@@ -53,6 +53,21 @@ def bootstrap_ci(y, p, stat, n_boot, rng):
     return np.percentile(values, [2.5, 97.5])
 
 
+def group_bootstrap_ci(y, p, groups, stat, n_boot, rng):
+    """Cluster bootstrap: resample near-duplicate groups with replacement and keep all their images.
+
+    Images of one group are not independent, so resampling single images gives too narrow intervals.
+    """
+    _, inverse = np.unique(groups, return_inverse=True)
+    members = [np.flatnonzero(inverse == g) for g in range(inverse.max() + 1)]
+    values = []
+    for _ in range(n_boot):
+        picked = rng.integers(0, len(members), size=len(members))
+        idx = np.concatenate([members[g] for g in picked])
+        values.append(stat(y[idx], p[idx]))
+    return np.percentile(values, [2.5, 97.5])
+
+
 def load(model, split, subset):
     path = ROOT / "outputs" / "preds" / model / f"{split}_{subset}.csv"
     return pd.read_csv(path) if path.exists() else None
@@ -73,7 +88,7 @@ def save(fig, name):
     print(f"  saved {name}")
 
 
-def main_results(n_boot, rng):
+def main_results(n_boot, rng, group_of, group_rng):
     rows = []
     for model in MODELS:
         for split in SPLITS:
@@ -82,8 +97,11 @@ def main_results(n_boot, rng):
                 continue
             y, p = pr["label"].to_numpy(), pr[PROB_COLS].to_numpy().argmax(1)
             lo, hi = bootstrap_ci(y, p, macro_f1, n_boot, rng)
-            row = {"model": model, "split": split, "n": len(y), "accuracy": round((y == p).mean(), 4),
-                   "macro_f1": round(macro_f1(y, p), 4), "macro_f1_lo": round(lo, 4), "macro_f1_hi": round(hi, 4)}
+            glo, ghi = group_bootstrap_ci(y, p, pr["file"].map(group_of).to_numpy(), macro_f1, n_boot, group_rng)
+            row = {"model": model, "split": split, "n": len(y), "n_groups": pr["file"].map(group_of).nunique(),
+                   "accuracy": round((y == p).mean(), 4), "macro_f1": round(macro_f1(y, p), 4),
+                   "macro_f1_lo": round(lo, 4), "macro_f1_hi": round(hi, 4),
+                   "macro_f1_group_lo": round(glo, 4), "macro_f1_group_hi": round(ghi, 4)}
             for k in sorted(CLASS_NAMES):
                 row[f"recall_{CLASS_NAMES[k]}"] = round((p[y == k] == k).mean(), 4)
             rows.append(row)
@@ -97,13 +115,14 @@ def plot_main(res):
     for split in SPLITS:
         part = res[res["split"] == split].set_index("model").reindex(models)
         y = np.arange(len(models)) + offsets[split]
-        ax.errorbar(part["macro_f1"], y, xerr=[part["macro_f1"] - part["macro_f1_lo"], part["macro_f1_hi"] - part["macro_f1"]],
+        lo, hi = part["macro_f1_group_lo"], part["macro_f1_group_hi"]  # the more conservative group-level CI
+        ax.errorbar(part["macro_f1"], y, xerr=[part["macro_f1"] - lo, hi - part["macro_f1"]],
                     fmt="o", color=SPLIT_COLORS[split], ms=6, capsize=0, elinewidth=2, label=SPLIT_NAMES[split])
-        for xv, hi, yv in zip(part["macro_f1"], part["macro_f1_hi"], y):
+        for xv, hi, yv in zip(part["macro_f1"], hi, y):
             ax.text(hi + 0.003, yv, f"{xv:.3f}", va="center", fontsize=7, color=INK_2)  # right of the CI line
     ax.set_yticks(range(len(models)), [MODELS[m] for m in models])
     ax.invert_yaxis()
-    ax.set_xlabel("Test macro F1 (95% bootstrap CI)")
+    ax.set_xlabel("Test macro F1 (95% CI, bootstrap over near-duplicate groups)")
     ax.grid(axis="y", visible=False)
     ax.set_title("Same models, three splits: scores drop on the group-aware split", loc="left")
     ax.legend(fontsize=8, loc="lower left", bbox_to_anchor=(0, 1.08), ncol=3)
@@ -275,7 +294,9 @@ def main():
     dark = manifest.set_index("file")["gray_mean"] < args.dark_threshold
 
     pd.set_option("display.width", 200)
-    res = main_results(args.n_boot, rng)
+    group_of = manifest.set_index("file")["group_id"]
+    # separate generator, so the image-level intervals stay identical to earlier runs
+    res = main_results(args.n_boot, rng, group_of, np.random.default_rng(args.seed + 1))
     res.to_csv(tables / "results_main.csv", index=False)
     print("Main results (test):\n" + res.to_string(index=False))
     lc = leaked_clean(manifest, hashes, dark, args.n_boot, rng)

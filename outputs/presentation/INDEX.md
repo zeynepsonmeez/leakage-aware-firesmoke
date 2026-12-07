@@ -16,7 +16,7 @@ and charts only). Figures in `outputs/figures/` are listed here too, so this is 
 | `figures/fig_brightness.png` | Brightness distribution per class | 35% of fire images are dark (night): risk of a "dark means fire" shortcut |
 | `figures/fig_hsv_profiles.png` | Mean H, S, V histograms per class | Fire separates by hue; smoke and normal look almost the same in color |
 | `figures/fig_baseline_hsv_rf_confusion.png` | Baseline test confusion matrices on the three splits | Macro F1 drops from 0.88 (official/random) to 0.78 (group-aware); smoke is the weakest class and is confused with both normal and fire |
-| `figures/fig_results_main.png` | Test macro F1 with 95% bootstrap CI, 3 models x 3 splits | Every model drops on the group-aware split; CIs do not overlap, so the drop is real |
+| `figures/fig_results_main.png` | Test macro F1 with 95% bootstrap CI, 3 models x 3 splits | Every model drops on the group-aware split; even with group-level (cluster bootstrap) CIs the intervals do not overlap, so the drop is real |
 | `figures/fig_leaked_vs_clean.png` | Random-split models scored on leaked vs clean test images | Same model, same test set: leaked images are much easier (baseline 0.94 vs 0.78) |
 | `figures/fig_recall_by_size.png` | Fire and smoke recall by largest-box size, group-aware test | Tiny fires (< 8 px) reach only ~70% fire recall, but 98-99% still raise an alarm (called smoke) |
 | `figures/fig_false_alarms.png` | False alarm rate on normal images at 90% fire/smoke recall | Color baseline alarms on 43% of sunsets; CNNs ignore clouds and sunsets but fog/haze still fools them (Small: 19% false alarms on fog) |
