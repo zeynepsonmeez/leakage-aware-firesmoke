@@ -1,0 +1,19 @@
+analysis,by,value,n,errors,rate
+false alarm,source,AoF,253,33,0.1304
+false alarm,source,PublicDataset,35,2,0.0571
+false alarm,source,WEB,884,83,0.0939
+false alarm,subgroup,hard negative,823,84,0.1021
+false alarm,subgroup,other normal,7,0,0.0
+false alarm,subgroup,reviewer: unrelated,342,34,0.0994
+false alarm,dark,False,1050,108,0.1029
+false alarm,dark,True,122,10,0.082
+missed,source,AoF,263,2,0.0076
+missed,source,PublicDataset,268,3,0.0112
+missed,source,WEB,1447,44,0.0304
+missed,size,< 8 px,224,5,0.0223
+missed,size,8-16 px,294,12,0.0408
+missed,size,> 16 px,1460,32,0.0219
+missed,dark,False,1547,48,0.031
+missed,dark,True,431,1,0.0023
+wrong type,label,1,816,46,0.0564
+wrong type,label,2,1162,87,0.0749
