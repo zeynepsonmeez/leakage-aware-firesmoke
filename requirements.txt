@@ -1,13 +1,11 @@
-# Install PyTorch first (CUDA 12.6 build):
+# Python 3.13. Install PyTorch first (CUDA 12.6 build):
 #   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
-numpy
-pandas
-scikit-learn
-opencv-python
-pillow
-imagehash
-matplotlib
-seaborn
-tqdm
-grad-cam
-jupyter
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+opencv-python==5.1.0.95
+pillow==13.0.0
+ImageHash==4.3.2
+matplotlib==3.11.2
+tqdm==4.70.1
+grad-cam==1.5.7
