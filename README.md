@@ -95,6 +95,18 @@ Additional analyses:
   threshold where 90% of validation fire and smoke images raise an alarm (alarm score = 1 - p(normal))
 - **Label noise:** test images where the model confidently disagrees with the label, checked by hand
 
+## Relation to prior work
+
+Ruangsang and Pramkeaw (2026) measured the same leakage in D-Fire for object detection: with a 64-bit
+pHash at Hamming distance <= 5, 46.0% of the official test images have a near-duplicate in training
+(this project: 46.7% at distance <= 4), and YOLOv8 mAP@0.5 drops by about 2.9 points on the clean
+test images. They split the official test set into clean and duplicate images without re-splitting or
+retraining. This project addresses image classification and goes further: it re-splits the data by
+near-duplicate groups and retrains every model, separates the effect of leakage from the change in
+test-set composition (leaked vs clean test images of one model), reports leakage over a range of
+thresholds, and adds false alarms on hand-picked hard negatives, a label-noise check and a Grad-CAM test
+for a "dark means fire" shortcut.
+
 ## Project structure
 
 ```
@@ -105,8 +117,12 @@ notebooks/         exploratory data analysis
 outputs/           predictions, tables and figures
 ```
 
-## Reference
+## References
 
 de Venâncio, P. V. A. B., Lisboa, A. C., & Barbosa, A. V. (2022). An automatic fire detection system
 based on deep convolutional neural networks for low-power, resource-constrained devices.
 *Neural Computing and Applications*, 34(18), 15349–15368. https://doi.org/10.1007/s00521-022-07467-z
+
+Ruangsang, W., & Pramkeaw, P. (2026). Cross-dataset evaluation of YOLOv8 for unmanned aerial vehicle fire
+and smoke detection: Benchmark contamination, zero-shot transfer, and onboard deployment on a low-cost
+airframe. *Drones*, 10(8), 635. https://doi.org/10.3390/drones10080635
