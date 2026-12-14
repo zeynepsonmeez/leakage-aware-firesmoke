@@ -124,8 +124,12 @@ def build(out, only=None, categories=CATEGORIES, key="hardneg-marks-v1", title="
     print(f"{len(items)} normal test images -> {out / 'index.html'}")
 
 
-def import_marks(paths, label_error_means_none=False):
-    """Combine one or more exported CSVs; for a file marked in several rounds the last round wins."""
+def import_marks(paths, label_error_means_none=False, split="split_grouped", out_name="hard_negatives.csv"):
+    """Combine one or more exported CSVs; for a file marked in several rounds the last round wins.
+
+    Only normal test images of `split` are kept: marks of images that are not in that test set (for
+    example version-1 reviews of images that moved to training in version 2) are dropped.
+    """
     rounds = [pd.read_csv(p) for p in paths]
     if label_error_means_none:
         # The reviewer used the fourth button for images unrelated to all categories, not for label
@@ -134,10 +138,12 @@ def import_marks(paths, label_error_means_none=False):
             r["label_error"] = 0
     marks = pd.concat(rounds, ignore_index=True).drop_duplicates("file", keep="last")
     m = pd.read_csv(META_DIR / "manifest.csv")
-    allowed = set(m.loc[(m["split_grouped"] == "test") & (m["label"] == 0), "file"])
-    unknown = set(marks["file"]) - allowed
-    if unknown:
-        raise SystemExit(f"{len(unknown)} files are not normal test images of the grouped split, e.g. {sorted(unknown)[:3]}")
+    allowed = set(m.loc[(m[split] == "test") & (m["label"] == 0), "file"])
+    if not set(m.loc[m["label"] == 0, "file"]) >= set(marks["file"]):
+        raise SystemExit("some marked files are not normal images")
+    dropped = (~marks["file"].isin(allowed)).sum()
+    marks = marks[marks["file"].isin(allowed)]
+    print(f"Kept marks for {len(marks)} normal test images of {split}; dropped {dropped} outside it")
     cats = [k for k, _ in CATEGORIES]
     for c in cats:
         marks[c] = marks[c].fillna(0).astype(int) if c in marks else 0
@@ -147,8 +153,8 @@ def import_marks(paths, label_error_means_none=False):
         errors[["file"]].to_csv(META_DIR / "suspected_label_errors.csv", index=False)
     # An image that may contain real smoke or fire is not a clean negative
     hard = marks[(marks[HARD_NEGATIVE_CATS].sum(axis=1) > 0) & (marks["label_error"] == 0)]
-    hard[["file"] + HARD_NEGATIVE_CATS].to_csv(META_DIR / "hard_negatives.csv", index=False)
-    print(f"Wrote {len(hard)} hard negatives to {META_DIR / 'hard_negatives.csv'}")
+    hard[["file"] + HARD_NEGATIVE_CATS].to_csv(META_DIR / out_name, index=False)
+    print(f"Wrote {len(hard)} hard negatives to {META_DIR / out_name}")
     print(hard[HARD_NEGATIVE_CATS].sum().to_string())
     if len(errors):
         print(f"Wrote {len(errors)} suspected label errors to {META_DIR / 'suspected_label_errors.csv'}")
@@ -163,9 +169,21 @@ def main():
     parser.add_argument("--round2", type=str, default=None,
                         help="first-round marks CSV; build a second page with only the images marked "
                              "'none' (fourth button), using the three hard-negative buttons only")
+    parser.add_argument("--new-test", action="store_true",
+                        help="build a page with the normal test images of split_grouped that were not in "
+                             "the version-1 test set (never reviewed), using the three buttons only")
+    parser.add_argument("--split", default="split_grouped", help="test split whose normals --import keeps")
+    parser.add_argument("--out", default="hard_negatives.csv", help="output file name in metadata/")
     args = parser.parse_args()
     if args.import_path:
-        import_marks([Path(p) for p in args.import_path], args.label_error_means_none)
+        import_marks([Path(p) for p in args.import_path], args.label_error_means_none, args.split, args.out)
+    elif args.new_test:
+        m = pd.read_csv(META_DIR / "manifest.csv")
+        normal = m["label"] == 0
+        new = set(m.loc[normal & (m["split_grouped"] == "test"), "file"]) - set(m.loc[normal & (m["split_grouped_v1"] == "test"), "file"])
+        build(PROCESSED_DIR / "hardneg_review_v2", only=new,
+              categories=[c for c in CATEGORIES if c[0] in HARD_NEGATIVE_CATS],
+              key="hardneg-marks-v2-new-test", title="Zor negatif seçimi: yeni test kümesi")
     elif args.round2:
         first = pd.read_csv(args.round2)
         none = first.loc[(first["label_error"] == 1) & (first[HARD_NEGATIVE_CATS].sum(axis=1) == 0), "file"]
