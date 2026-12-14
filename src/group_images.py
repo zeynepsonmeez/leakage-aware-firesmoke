@@ -10,7 +10,9 @@
 The thresholds come from a hand calibration of 150 stratified pairs (calibrate_pairs.py,
 grouping_rules.py). pHash alone misses near-duplicates whose framing or exposure changed, and a
 lenient rule chains whole cameras into one giant group, so grouping uses this moderate rule while
-make_splits.py removes remaining lenient-rule neighbours from validation and test.
+make_splits.py removes remaining neighbours under PURGE_RULE from validation and test. PURGE_RULE uses
+cosine >= 0.7 rather than 0.5: it agrees with 95% of the calibration verdicts (0.5: 96%), and random
+pairs of dark images reach cosine ~0.5, so 0.5 would purge most night images from the test set.
 
 Inputs:  metadata/clean.csv, data/processed/embeddings_resnet50.npz
 Outputs: metadata/phash.csv, metadata/near_pairs.csv, metadata/groups.csv
@@ -32,7 +34,7 @@ POPCOUNT = np.array([bin(i).count("1") for i in range(256)], dtype=np.uint8)
 
 # Grouping rule (moderate) and the lenient rule used to purge validation/test in make_splits.py
 GROUP_RULE = {"phash_max": 10, "cos_with_phash": 0.5, "cos_alone": 0.90}
-PURGE_RULE = {"phash_max": 16, "cos_with_phash": 0.5, "cos_alone": 0.90}
+PURGE_RULE = {"phash_max": 16, "cos_with_phash": 0.7, "cos_alone": 0.90}
 
 
 def hamming(a, b):
