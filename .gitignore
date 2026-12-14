@@ -30,3 +30,6 @@ outputs/presentation/*
 
 # Raw training console output; per-epoch history is kept in outputs/logs/*.csv
 outputs/logs/*.out
+
+# Test cache
+.pytest_cache/

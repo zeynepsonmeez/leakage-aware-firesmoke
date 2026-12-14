@@ -1,0 +1,66 @@
+"""Consistency of the tracked predictions and result tables."""
+import re
+
+import numpy as np
+import pandas as pd
+import pytest
+
+PROB_COLS = ["p_normal", "p_smoke", "p_fire"]
+
+
+def prediction_files(root):
+    return sorted((root / "outputs" / "preds").glob("*/*.csv"))
+
+
+def test_there_are_predictions(root):
+    assert len(prediction_files(root)) >= 20
+
+
+@pytest.mark.parametrize("subset", ["val", "test"])
+def test_predictions_cover_their_subset(root, manifest, subset):
+    for path in prediction_files(root):
+        split, sub = path.stem.rsplit("_", 1)
+        if sub != subset:
+            continue
+        pr = pd.read_csv(path)
+        expected = manifest.loc[manifest[split] == subset, ["file", "label"]]
+        assert set(pr["file"]) == set(expected["file"]), path
+        labels = pr.set_index("file")["label"]
+        assert (labels.loc[expected["file"]].to_numpy() == expected["label"].to_numpy()).all(), path
+
+
+def test_probabilities_are_valid(root):
+    for path in prediction_files(root):
+        p = pd.read_csv(path)[PROB_COLS].to_numpy()
+        assert (p >= 0).all() and (p <= 1).all(), path
+        assert np.allclose(p.sum(axis=1), 1, atol=1e-3), path
+
+
+def test_main_results_match_predictions(root):
+    from evaluate import macro_f1
+    res = pd.read_csv(root / "outputs" / "tables" / "results_main.csv")
+    for r in res.itertuples():
+        pr = pd.read_csv(root / "outputs" / "preds" / r.model / f"{r.split}_test.csv")
+        f1 = macro_f1(pr["label"].to_numpy(), pr[PROB_COLS].to_numpy().argmax(1))
+        assert round(f1, 4) == pytest.approx(r.macro_f1, abs=1e-4), (r.model, r.split)
+        assert r.macro_f1_group_lo <= r.macro_f1 <= r.macro_f1_group_hi
+
+
+def test_readme_quotes_the_group_aware_results(root):
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    res = pd.read_csv(root / "outputs" / "tables" / "results_main.csv")
+    for r in res[res["split"] == "split_grouped"].itertuples():
+        assert f"{r.macro_f1:.3f}" in readme, f"README does not quote {r.model}: {r.macro_f1:.3f}"
+
+
+def test_leakage_table_shows_the_grouped_split_is_cleanest(root):
+    leak = pd.read_csv(root / "outputs" / "tables" / "split_leakage.csv")
+    non_dark = leak[leak["test_subset"] == "non-dark"].set_index("split")["le_10"]
+    assert non_dark["split_grouped"] < 0.05 < non_dark["split_official"]
+
+
+def test_tables_have_no_missing_core_values(root):
+    for name in ("results_main.csv", "results_paired.csv", "results_false_alarms.csv"):
+        table = pd.read_csv(root / "outputs" / "tables" / name)
+        assert len(table) > 0 and not table.isna().all(axis=1).any(), name
+        assert not re.search(r"nan", table.to_csv()), name

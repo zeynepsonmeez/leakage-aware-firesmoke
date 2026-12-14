@@ -1,5 +1,7 @@
 # Leakage-Aware Fire/Smoke Classification on D-Fire
 
+[![tests](https://github.com/zeynepsonmeez/leakage-aware-firesmoke/actions/workflows/tests.yml/badge.svg)](https://github.com/zeynepsonmeez/leakage-aware-firesmoke/actions/workflows/tests.yml)
+
 Fire/smoke/normal image classification on the D-Fire dataset with a leakage-free, group-aware split,
 a classical baseline (HSV color histogram + Random Forest) and lightweight CNNs (MobileNetV3-Small and
 -Large), plus an analysis of false alarms on clouds, fog and sunsets.
@@ -291,6 +293,11 @@ The two hand reviews are stored as exported CSVs in `metadata/review/`, so the c
 the results without repeating them. To redo a review, `hard_negative_review.py` (with `--round2` for the
 second round) and `label_check.py --draft` build local review pages in `data/processed/`.
 
+**Tests.** `pytest` (packages in `requirements-ci.txt`) checks the tracked metadata, predictions and
+tables without needing the images: class counts, that no group crosses subsets in the group-aware
+split, that every prediction file covers its subset, that the result tables match the predictions and
+that the README quotes them. GitHub Actions runs the tests on every push.
+
 Every step except CNN training is deterministic and was re-run from scratch to identical outputs. The
 trained models' predictions are in `outputs/preds/`; the weights are kept locally in `outputs/models/`.
 
@@ -318,3 +325,7 @@ based on deep convolutional neural networks for low-power, resource-constrained 
 Ruangsang, W., & Pramkeaw, P. (2026). Cross-dataset evaluation of YOLOv8 for unmanned aerial vehicle fire
 and smoke detection: Benchmark contamination, zero-shot transfer, and onboard deployment on a low-cost
 airframe. *Drones*, 10(8), 635. https://doi.org/10.3390/drones10080635
+
+## License
+
+Code: MIT (see `LICENSE`). The D-Fire images are not part of this repository; see section 7.
