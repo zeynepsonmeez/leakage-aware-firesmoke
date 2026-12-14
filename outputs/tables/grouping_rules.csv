@@ -1,0 +1,5 @@
+rule,edges,groups,singletons,largest_5,images_in_groups_over_500,largest_group_sources,calibration_agreement,v1_grouped_test_leaked,v1_grouped_test_leaked_dark,v1_grouped_test_leaked_bright
+v1,1159423,10157,9266,3739 1318 718 347 185,5775,AoF:3729 WEB:10,0.467,0.0,0.0,0.0
+A,2018472,7767,6823,6185 1336 717 339 121,8238,AoF:5451 WEB:652 PublicDataset:82,0.807,0.3,0.7505,0.2041
+B,2495321,7294,6438,9206 718 105 90 78,9924,AoF:6871 WEB:1945 PublicDataset:390,0.88,0.3419,0.792,0.2461
+C,3543862,4195,3724,16081 90 78 60 43,16081,AoF:7982 WEB:7091 PublicDataset:1008,0.96,0.6089,0.9259,0.5414

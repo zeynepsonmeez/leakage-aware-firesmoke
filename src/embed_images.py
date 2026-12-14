@@ -38,7 +38,7 @@ def main():
     tf = v2.Compose([v2.Resize((224, 224), antialias=True), v2.ToDtype(torch.float32, scale=True),
                      v2.Normalize(MEAN, STD)])
 
-    files = pd.read_csv(META_DIR / "manifest.csv")["file"].tolist()
+    files = pd.read_csv(META_DIR / "clean.csv")["file"].tolist()
     root = PROCESSED_DIR / "short256"
     out = []
     with torch.no_grad():
