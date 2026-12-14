@@ -1,0 +1,151 @@
+pair_id,light,stratum,file_a,file_b,phash_distance,cosine,verdict
+pair_000,bright,"phash >16, similar content",train/images/WEB06666.jpg,train/images/WEB06672.jpg,30,0.9126,same
+pair_001,bright,phash 3-5,train/images/AoF00654.jpg,train/images/AoF06485.jpg,4,0.9132,same
+pair_002,dark,phash 11-12,test/images/AoF06766.jpg,train/images/AoF00217.jpg,12,0.81,same
+pair_003,bright,random,train/images/WEB05278.jpg,test/images/WEB11741.jpg,34,0.3542,different
+pair_004,bright,random,train/images/WEB02128.jpg,train/images/WEB06277.jpg,36,0.1611,different
+pair_005,bright,phash 9-10,train/images/AoF00431.jpg,train/images/AoF05641.jpg,10,0.8241,same
+pair_006,bright,"phash >16, similar content",test/images/WEB09546.jpg,test/images/WEB09548.jpg,18,0.89,same
+pair_007,dark,"phash >16, similar content",test/images/WEB10626.jpg,train/images/WEB04593.jpg,22,0.893,same
+pair_008,bright,"phash >16, similar content",test/images/WEB11595.jpg,train/images/WEB05347.jpg,30,0.9655,same
+pair_009,bright,random,test/images/WEB10321.jpg,train/images/AoF04438.jpg,30,0.3425,different
+pair_010,dark,phash 9-10,train/images/AoF04128.jpg,train/images/AoF04186.jpg,10,0.9212,same
+pair_011,bright,phash 3-5,test/images/AoF08376.jpg,train/images/AoF06390.jpg,4,0.879,same
+pair_012,bright,phash 9-10,test/images/WEB09877.jpg,train/images/WEB01579.jpg,10,0.9169,same
+pair_013,bright,phash 0-2,train/images/AoF06155.jpg,train/images/AoF06357.jpg,2,0.8589,same
+pair_014,bright,phash 3-5,train/images/AoF06176.jpg,train/images/AoF06288.jpg,4,0.9087,same
+pair_015,bright,phash 13-16,train/images/AoF01288.jpg,train/images/AoF01425.jpg,16,0.6153,same
+pair_016,dark,phash 6-8,test/images/AoF07958.jpg,train/images/AoF05026.jpg,8,0.9631,same
+pair_017,bright,"phash >16, similar content",train/images/WEB00593.jpg,train/images/WEB00587.jpg,22,0.8771,same
+pair_018,bright,phash 13-16,test/images/AoF07205.jpg,train/images/AoF03118.jpg,16,0.7072,same
+pair_019,dark,phash 13-16,train/images/AoF03755.jpg,train/images/AoF03758.jpg,14,0.9424,same
+pair_020,bright,phash 6-8,test/images/AoF06898.jpg,train/images/AoF05191.jpg,6,0.8282,same
+pair_021,dark,phash 13-16,train/images/AoF02788.jpg,train/images/AoF03504.jpg,16,0.7857,same
+pair_022,bright,phash 6-8,train/images/AoF01132.jpg,train/images/AoF03933.jpg,8,0.8708,same
+pair_023,dark,phash 13-16,test/images/AoF07937.jpg,train/images/AoF04328.jpg,16,0.9567,same
+pair_024,dark,phash 13-16,test/images/AoF07881.jpg,train/images/AoF04644.jpg,16,0.9634,same
+pair_025,dark,random,train/images/PublicDataset00071.jpg,train/images/WEB05585.jpg,32,0.5214,different
+pair_026,dark,phash 6-8,train/images/AoF04225.jpg,train/images/AoF04287.jpg,8,0.8878,same
+pair_027,dark,random,test/images/AoF07772.jpg,train/images/AoF04514.jpg,18,0.8433,same
+pair_028,bright,phash 11-12,train/images/AoF01214.jpg,train/images/AoF01513.jpg,12,0.8323,same
+pair_029,bright,phash 9-10,train/images/AoF05797.jpg,train/images/AoF05901.jpg,10,0.7878,same
+pair_030,bright,phash 6-8,test/images/AoF08081.jpg,train/images/AoF05611.jpg,8,0.9746,same
+pair_031,bright,phash 3-5,test/images/AoF07221.jpg,train/images/AoF01582.jpg,4,0.8998,same
+pair_032,bright,"phash >16, similar content",train/images/WEB08857.jpg,train/images/WEB08853.jpg,26,0.9211,same
+pair_033,bright,phash 3-5,train/images/AoF00213.jpg,train/images/AoF00466.jpg,4,0.8991,same
+pair_034,bright,phash 11-12,test/images/AoF07662.jpg,train/images/AoF00917.jpg,12,0.8213,same
+pair_035,dark,random,train/images/WEB05467.jpg,test/images/AoF08066.jpg,30,0.3899,different
+pair_036,bright,phash 13-16,test/images/AoF08198.jpg,train/images/AoF02854.jpg,14,0.8589,same
+pair_037,bright,phash 6-8,train/images/AoF05209.jpg,train/images/AoF06380.jpg,8,0.8694,same
+pair_038,bright,phash 0-2,train/images/AoF00496.jpg,train/images/AoF00536.jpg,0,0.9743,same
+pair_039,bright,phash 9-10,train/images/AoF01859.jpg,train/images/AoF05371.jpg,10,0.7677,same
+pair_040,dark,"phash >16, similar content",train/images/WEB04264.jpg,test/images/WEB10566.jpg,36,0.8674,different
+pair_041,dark,phash 0-2,test/images/AoF07890.jpg,train/images/AoF04690.jpg,2,0.9831,same
+pair_042,dark,phash 0-2,test/images/AoF07806.jpg,train/images/AoF04353.jpg,0,0.9817,same
+pair_043,bright,phash 3-5,train/images/AoF00471.jpg,train/images/AoF06497.jpg,4,0.9447,same
+pair_044,bright,phash 3-5,train/images/AoF02504.jpg,train/images/AoF02514.jpg,4,0.9545,same
+pair_045,bright,random,test/images/WEB11035.jpg,train/images/WEB07299.jpg,32,0.4793,different
+pair_046,dark,"phash >16, similar content",train/images/AoF04595.jpg,train/images/AoF04597.jpg,18,0.9534,same
+pair_047,dark,"phash >16, similar content",train/images/WEB03768.jpg,train/images/WEB03766.jpg,36,0.9353,same
+pair_048,bright,random,train/images/WEB00527.jpg,train/images/WEB04584.jpg,30,0.2744,different
+pair_049,dark,phash 9-10,train/images/AoF04197.jpg,train/images/AoF04254.jpg,10,0.9627,same
+pair_050,dark,phash 3-5,train/images/AoF04613.jpg,train/images/WEB01943.jpg,4,0.966,same
+pair_051,dark,phash 6-8,test/images/AoF07932.jpg,train/images/AoF04941.jpg,6,0.8908,same
+pair_052,bright,"phash >16, similar content",train/images/WEB07975.jpg,train/images/WEB04243.jpg,26,0.8608,different
+pair_053,bright,phash 0-2,test/images/AoF06933.jpg,train/images/AoF05311.jpg,2,0.9458,same
+pair_054,dark,phash 11-12,train/images/AoF03569.jpg,train/images/AoF03612.jpg,12,0.9212,same
+pair_055,bright,"phash >16, similar content",train/images/WEB03678.jpg,test/images/WEB10004.jpg,18,0.9296,same
+pair_056,bright,phash 6-8,train/images/AoF06270.jpg,train/images/AoF06630.jpg,8,0.8918,same
+pair_057,bright,phash 11-12,train/images/AoF01633.jpg,train/images/AoF02059.jpg,12,0.7976,same
+pair_058,bright,phash 11-12,train/images/AoF05368.jpg,train/images/AoF06254.jpg,12,0.7398,same
+pair_059,bright,"phash >16, similar content",test/images/WEB09633.jpg,test/images/WEB09634.jpg,22,0.9303,same
+pair_060,dark,phash 11-12,test/images/AoF07751.jpg,train/images/AoF04189.jpg,12,0.9673,same
+pair_061,bright,phash 6-8,test/images/AoF08365.jpg,train/images/AoF05534.jpg,8,0.8987,same
+pair_062,bright,phash 6-8,test/images/AoF07217.jpg,train/images/AoF02331.jpg,6,0.8668,same
+pair_063,bright,phash 6-8,train/images/AoF00507.jpg,train/images/AoF06581.jpg,6,0.8606,same
+pair_064,dark,phash 3-5,train/images/AoF04421.jpg,train/images/AoF05133.jpg,4,0.9666,same
+pair_065,bright,phash 9-10,train/images/AoF05261.jpg,train/images/AoF06641.jpg,10,0.8742,same
+pair_066,dark,phash 3-5,test/images/AoF06738.jpg,train/images/AoF04615.jpg,4,0.979,same
+pair_067,dark,phash 11-12,test/images/AoF07909.jpg,train/images/AoF04720.jpg,12,0.9441,same
+pair_068,bright,phash 11-12,test/images/AoF07233.jpg,train/images/AoF02116.jpg,12,0.7936,same
+pair_069,dark,phash 3-5,test/images/AoF07824.jpg,train/images/AoF05134.jpg,4,0.9563,same
+pair_070,dark,phash 9-10,train/images/AoF04384.jpg,train/images/AoF04755.jpg,10,0.8007,same
+pair_071,bright,phash 9-10,test/images/AoF08291.jpg,train/images/AoF02721.jpg,10,0.7856,same
+pair_072,dark,"phash >16, similar content",train/images/AoF04843.jpg,train/images/AoF04865.jpg,18,0.9747,same
+pair_073,dark,phash 6-8,train/images/WEB06954.jpg,train/images/WEB06963.jpg,8,0.9672,same
+pair_074,bright,"phash >16, similar content",train/images/WEB00370.jpg,train/images/WEB00374.jpg,18,0.8666,same
+pair_075,bright,random,train/images/WEB08237.jpg,train/images/WEB01850.jpg,34,0.298,different
+pair_076,dark,random,train/images/AoF04608.jpg,train/images/AoF03911.jpg,28,0.7429,same
+pair_077,bright,phash 13-16,test/images/AoF07527.jpg,train/images/AoF01823.jpg,16,0.7534,same
+pair_078,bright,phash 0-2,train/images/AoF00484.jpg,train/images/AoF05254.jpg,2,0.9446,same
+pair_079,dark,phash 3-5,test/images/AoF07743.jpg,train/images/AoF05050.jpg,4,0.9586,same
+pair_080,dark,phash 9-10,train/images/WEB00314.jpg,train/images/WEB00367.jpg,10,0.8284,same
+pair_081,bright,phash 11-12,test/images/AoF08294.jpg,train/images/AoF02040.jpg,12,0.7793,same
+pair_082,bright,phash 9-10,train/images/AoF01853.jpg,train/images/AoF05257.jpg,10,0.905,same
+pair_083,bright,random,train/images/WEB06978.jpg,train/images/WEB02607.jpg,30,0.3326,different
+pair_084,bright,random,train/images/WEB03481.jpg,test/images/WEB09939.jpg,30,0.2976,different
+pair_085,bright,phash 9-10,train/images/AoF01539.jpg,train/images/AoF01699.jpg,10,0.8651,same
+pair_086,dark,phash 9-10,train/images/AoF04375.jpg,train/images/AoF04749.jpg,10,0.794,same
+pair_087,bright,phash 0-2,test/images/AoF06957.jpg,train/images/AoF05202.jpg,0,0.9609,same
+pair_088,bright,phash 11-12,train/images/AoF01462.jpg,train/images/AoF05269.jpg,12,0.8272,same
+pair_089,bright,"phash >16, similar content",train/images/WEB02766.jpg,train/images/WEB02727.jpg,38,0.8683,different
+pair_090,dark,phash 3-5,train/images/AoF04664.jpg,train/images/AoF04681.jpg,4,0.9728,same
+pair_091,dark,phash 11-12,train/images/WEB04748.jpg,train/images/WEB08262.jpg,12,0.4383,different
+pair_092,bright,random,train/images/AoF01354.jpg,train/images/WEB06004.jpg,34,0.2598,different
+pair_093,dark,"phash >16, similar content",train/images/AoF04457.jpg,test/images/AoF07832.jpg,22,0.9093,same
+pair_094,dark,"phash >16, similar content",test/images/WEB10966.jpg,train/images/WEB05990.jpg,32,0.9471,same
+pair_095,dark,phash 0-2,train/images/AoF04178.jpg,train/images/AoF04188.jpg,0,0.9818,same
+pair_096,bright,phash 0-2,test/images/AoF07541.jpg,train/images/AoF03176.jpg,2,0.9896,same
+pair_097,bright,phash 3-5,train/images/AoF01080.jpg,train/images/AoF05202.jpg,4,0.924,same
+pair_098,dark,phash 11-12,train/images/AoF04201.jpg,train/images/AoF04945.jpg,12,0.9305,same
+pair_099,dark,phash 13-16,test/images/AoF07801.jpg,train/images/AoF04156.jpg,14,0.8948,same
+pair_100,bright,phash 0-2,train/images/AoF02310.jpg,train/images/AoF02315.jpg,2,0.9881,same
+pair_101,bright,phash 3-5,train/images/AoF00559.jpg,train/images/AoF06559.jpg,4,0.8959,same
+pair_102,bright,phash 9-10,test/images/AoF07199.jpg,train/images/AoF02712.jpg,10,0.9005,same
+pair_103,bright,"phash >16, similar content",test/images/WEB10757.jpg,train/images/WEB05310.jpg,32,0.9334,same
+pair_104,dark,"phash >16, similar content",train/images/WEB04745.jpg,train/images/WEB04746.jpg,32,0.8601,different
+pair_105,bright,phash 0-2,train/images/AoF02700.jpg,train/images/AoF02715.jpg,0,0.958,same
+pair_106,dark,phash 9-10,test/images/AoF07945.jpg,train/images/AoF04136.jpg,10,0.9404,same
+pair_107,dark,phash 3-5,train/images/AoF04794.jpg,train/images/AoF04815.jpg,4,0.9829,same
+pair_108,bright,phash 0-2,test/images/AoF06938.jpg,train/images/AoF01021.jpg,2,0.9471,same
+pair_109,bright,"phash >16, similar content",train/images/WEB04404.jpg,train/images/WEB04230.jpg,32,0.8558,different
+pair_110,bright,phash 13-16,test/images/AoF08012.jpg,train/images/AoF01819.jpg,16,0.7159,same
+pair_111,dark,phash 13-16,test/images/AoF07805.jpg,train/images/AoF05061.jpg,16,0.9357,same
+pair_112,bright,phash 13-16,train/images/AoF01635.jpg,train/images/AoF02618.jpg,14,0.8238,same
+pair_113,dark,phash 9-10,train/images/AoF04252.jpg,train/images/AoF04291.jpg,10,0.9665,same
+pair_114,bright,phash 11-12,train/images/AoF00498.jpg,train/images/AoF00869.jpg,12,0.7979,same
+pair_115,dark,"phash >16, similar content",train/images/AoF04372.jpg,train/images/AoF04394.jpg,20,0.9697,same
+pair_116,bright,"phash >16, similar content",train/images/PublicDataset00828.jpg,train/images/PublicDataset00827.jpg,26,0.907,same
+pair_117,dark,random,train/images/AoF04274.jpg,train/images/PublicDataset00098.jpg,28,0.6384,different
+pair_118,bright,random,train/images/WEB06486.jpg,train/images/WEB04777.jpg,32,0.1796,different
+pair_119,bright,phash 13-16,train/images/AoF02860.jpg,train/images/AoF05856.jpg,16,0.6451,same
+pair_120,dark,phash 0-2,test/images/AoF07884.jpg,train/images/AoF04645.jpg,2,0.9781,same
+pair_121,bright,phash 11-12,train/images/AoF02850.jpg,train/images/AoF06046.jpg,12,0.8618,same
+pair_122,bright,phash 13-16,train/images/AoF02770.jpg,train/images/WEB03392.jpg,16,0.3813,different
+pair_123,dark,phash 0-2,test/images/PublicDataset01069.jpg,train/images/PublicDataset00042.jpg,0,0.9168,same
+pair_124,bright,phash 11-12,train/images/AoF00973.jpg,train/images/AoF06650.jpg,12,0.8547,same
+pair_125,dark,phash 0-2,test/images/AoF07952.jpg,train/images/AoF05043.jpg,2,0.9573,same
+pair_126,dark,phash 6-8,train/images/AoF05018.jpg,train/images/AoF05058.jpg,8,0.9418,same
+pair_127,dark,phash 11-12,train/images/AoF04201.jpg,train/images/AoF05038.jpg,12,0.9654,same
+pair_128,bright,phash 6-8,train/images/AoF01964.jpg,train/images/AoF02723.jpg,6,0.8925,same
+pair_129,bright,phash 13-16,train/images/AoF03050.jpg,train/images/AoF06710.jpg,14,0.8691,same
+pair_130,dark,random,train/images/AoF04087.jpg,test/images/WEB10449.jpg,34,0.3647,different
+pair_131,dark,phash 13-16,train/images/AoF00205.jpg,train/images/AoF01045.jpg,14,0.8456,same
+pair_132,bright,phash 9-10,train/images/AoF05158.jpg,train/images/AoF06562.jpg,10,0.9161,same
+pair_133,dark,"phash >16, similar content",train/images/WEB04358.jpg,train/images/WEB04304.jpg,32,0.9039,same
+pair_134,bright,phash 0-2,train/images/AoF03882.jpg,train/images/AoF06413.jpg,2,0.9514,same
+pair_135,bright,phash 13-16,test/images/AoF06774.jpg,train/images/AoF01078.jpg,14,0.8464,same
+pair_136,dark,phash 13-16,train/images/AoF04343.jpg,train/images/AoF05061.jpg,16,0.9399,same
+pair_137,dark,phash 6-8,test/images/AoF07790.jpg,train/images/AoF04328.jpg,8,0.9673,same
+pair_138,dark,phash 3-5,test/images/AoF07878.jpg,train/images/AoF04659.jpg,4,0.9497,same
+pair_139,dark,phash 9-10,train/images/AoF04384.jpg,train/images/AoF04394.jpg,10,0.9615,same
+pair_140,dark,phash 0-2,train/images/AoF04117.jpg,train/images/AoF04160.jpg,2,0.948,same
+pair_141,bright,"phash >16, similar content",train/images/WEB05326.jpg,test/images/WEB10760.jpg,32,0.9773,same
+pair_142,dark,phash 11-12,train/images/AoF04925.jpg,train/images/AoF04988.jpg,12,0.9602,same
+pair_143,dark,random,test/images/AoF07660.jpg,train/images/WEB01019.jpg,30,0.5203,different
+pair_144,bright,phash 6-8,train/images/AoF01587.jpg,train/images/AoF02032.jpg,6,0.9313,same
+pair_145,bright,"phash >16, similar content",test/images/WEB11093.jpg,train/images/WEB06567.jpg,22,0.9252,same
+pair_146,dark,phash 6-8,train/images/AoF04122.jpg,train/images/AoF04163.jpg,6,0.8898,same
+pair_147,bright,phash 3-5,train/images/AoF03828.jpg,train/images/AoF06472.jpg,4,0.9146,same
+pair_148,dark,phash 0-2,train/images/WEB01938.jpg,train/images/WEB01943.jpg,0,0.9913,same
+pair_149,dark,phash 6-8,train/images/AoF04684.jpg,train/images/AoF04805.jpg,6,0.9712,same
