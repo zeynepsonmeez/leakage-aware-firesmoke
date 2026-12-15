@@ -1,0 +1,634 @@
+file,cloud,fog,sunset,reason
+test/images/AoF07547.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03228.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03240.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03246.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03252.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/AoF07548.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03222.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03239.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03251.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/AoF07549.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03225.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03229.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03230.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03241.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03242.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03247.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03248.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03254.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/AoF07624.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/AoF07644.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/AoF07648.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/AoF07649.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/AoF07651.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03706.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03707.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03711.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03714.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03719.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03720.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03726.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03727.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03732.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03733.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/PublicDataset01286.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/PublicDataset01296.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/PublicDataset01300.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/PublicDataset01302.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/PublicDataset01307.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/PublicDataset01311.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/PublicDataset01312.jpg,0,0,1,gün batımı belirgin
+test/images/PublicDataset01316.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09490.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00160.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09496.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09536.jpg,1,0,0,bulut belirgin
+test/images/WEB09537.jpg,1,0,0,bulut belirgin
+test/images/WEB09538.jpg,1,0,0,bulut belirgin
+test/images/WEB09539.jpg,1,0,0,bulut belirgin
+train/images/WEB00299.jpg,1,0,0,bulut belirgin
+train/images/WEB00300.jpg,1,0,0,bulut belirgin
+train/images/WEB00301.jpg,1,0,0,bulut belirgin
+train/images/WEB00302.jpg,1,0,0,bulut belirgin
+train/images/WEB00303.jpg,1,0,0,bulut belirgin
+train/images/WEB00304.jpg,1,0,0,bulut belirgin
+train/images/WEB00305.jpg,1,0,0,bulut belirgin
+train/images/WEB00306.jpg,1,0,0,bulut belirgin
+train/images/WEB00307.jpg,1,0,0,bulut belirgin
+train/images/WEB00308.jpg,1,0,0,bulut belirgin
+train/images/WEB00309.jpg,1,0,0,bulut belirgin
+train/images/WEB00310.jpg,1,0,0,bulut belirgin
+train/images/WEB00311.jpg,1,0,0,bulut belirgin
+train/images/WEB00312.jpg,1,0,0,bulut belirgin
+train/images/WEB00313.jpg,1,0,0,bulut belirgin
+test/images/WEB09567.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+test/images/WEB09568.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+test/images/WEB09569.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+test/images/WEB09573.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+test/images/WEB09574.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+test/images/WEB09575.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00455.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00456.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00465.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00466.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00467.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00468.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00469.jpg,0,1,0,puslu gece gökyüzü ve camda yağmur damlaları
+train/images/WEB00470.jpg,0,1,0,puslu gece gökyüzü ve camda yağmur damlaları
+train/images/WEB00471.jpg,0,1,0,puslu gece gökyüzü ve camda yağmur damlaları
+train/images/WEB00472.jpg,0,1,0,puslu gece gökyüzü ve camda yağmur damlaları
+train/images/WEB00473.jpg,0,1,0,puslu gece gökyüzü ve camda yağmur damlaları
+train/images/WEB00478.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00482.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00483.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00484.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00485.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00486.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00487.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00488.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00492.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+train/images/WEB00493.jpg,0,1,0,"turuncu, puslu gece şehir gökyüzü (şehir ışığı ve pus)"
+test/images/WEB09594.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09606.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09607.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00624.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00625.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09669.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09673.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09681.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09683.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09690.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09702.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09703.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09708.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09717.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09718.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09721.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09722.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09724.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09727.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09740.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09798.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09804.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09846.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09847.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01481.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01482.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01483.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01484.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01488.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB09901.jpg,0,1,0,dağların üstünde yoğun pus
+test/images/WEB09902.jpg,0,1,0,dağların üstünde yoğun pus
+test/images/WEB09903.jpg,0,1,0,dağların üstünde yoğun pus
+test/images/WEB09904.jpg,0,1,0,dağların üstünde yoğun pus
+test/images/WEB09905.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01665.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01666.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01667.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01668.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01669.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01670.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01671.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01672.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01673.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01674.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01675.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01676.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01677.jpg,0,1,0,dağların üstünde yoğun pus
+train/images/WEB01680.jpg,0,1,0,dağların üstünde yoğun pus
+test/images/WEB09980.jpg,1,0,0,bulut belirgin
+test/images/WEB09991.jpg,0,0,1,gün batımı belirgin
+test/images/WEB10035.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10048.jpg,1,0,1,bulut + gün batımı belirgin
+test/images/WEB10052.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10057.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10058.jpg,1,0,0,bulut belirgin
+test/images/WEB10060.jpg,1,0,0,bulut belirgin
+test/images/WEB10063.jpg,1,0,0,bulut belirgin
+test/images/WEB10069.jpg,1,0,0,bulut belirgin
+test/images/WEB10070.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10073.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10074.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10075.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10076.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02341.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02342.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02343.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02344.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02345.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02346.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02347.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02349.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02351.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02352.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02353.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02354.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02356.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02357.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02358.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02359.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02360.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02362.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02363.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02364.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02365.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02369.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02370.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02375.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02376.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10081.jpg,1,0,0,bulut belirgin
+test/images/WEB10082.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10084.jpg,1,0,0,bulut belirgin
+test/images/WEB10091.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10096.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10097.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10099.jpg,0,1,0,sis/pus belirgin
+test/images/WEB10100.jpg,0,1,0,sis/pus belirgin
+test/images/WEB10103.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10121.jpg,1,0,1,bulut + gün batımı belirgin
+test/images/WEB10130.jpg,1,0,0,bulut belirgin
+test/images/WEB10141.jpg,0,0,1,gün batımı belirgin
+test/images/WEB10145.jpg,0,0,1,gün batımı belirgin
+test/images/WEB10146.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10147.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10157.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10163.jpg,1,0,1,bulut + gün batımı belirgin
+test/images/WEB10166.jpg,0,0,1,gün batımı belirgin
+test/images/WEB10169.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10178.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10209.jpg,0,1,0,sis/pus belirgin
+test/images/WEB10210.jpg,1,0,1,bulut + gün batımı belirgin
+test/images/WEB10214.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10228.jpg,1,0,0,bulut belirgin
+test/images/WEB10232.jpg,0,0,1,gün batımı belirgin
+test/images/WEB10233.jpg,0,0,1,güçlü güneş parlaması
+test/images/WEB10234.jpg,1,0,0,bulut belirgin
+test/images/WEB10237.jpg,1,0,0,bulut belirgin
+test/images/WEB10247.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10260.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10262.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10270.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10282.jpg,1,0,0,bulut belirgin
+test/images/WEB10288.jpg,1,0,0,bulut belirgin
+test/images/WEB10289.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10291.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10292.jpg,0,0,1,güçlü güneş parlaması
+test/images/WEB10293.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03409.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10307.jpg,1,0,1,bulut + gün batımı belirgin
+test/images/WEB10316.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10325.jpg,1,0,0,bulut belirgin
+test/images/WEB10329.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10341.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10348.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10351.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10355.jpg,1,0,0,bulut belirgin
+test/images/WEB10358.jpg,1,0,0,bulut belirgin
+test/images/WEB10362.jpg,0,0,1,gün batımı belirgin
+test/images/WEB10369.jpg,0,0,1,gün batımı belirgin
+test/images/WEB10380.jpg,1,0,0,bulut belirgin
+test/images/WEB10381.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10383.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10387.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+test/images/WEB10391.jpg,1,0,0,bulut belirgin
+test/images/WEB10393.jpg,1,0,0,bulut belirgin
+test/images/WEB10395.jpg,0,1,0,sis/pus belirgin
+test/images/WEB10397.jpg,1,0,1,bulut + gün batımı belirgin
+test/images/WEB10400.jpg,1,0,0,bulut belirgin
+test/images/WEB10405.jpg,1,0,0,bulut belirgin
+train/images/AoF00000.jpg,0,1,0,sis/pus belirgin
+train/images/AoF01295.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF01297.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF01298.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF01299.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF01300.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF01301.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF01366.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF01367.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03224.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03529.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03530.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03531.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03532.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03533.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03535.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03536.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03537.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03596.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03599.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03607.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03703.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/AoF03963.jpg,0,1,0,kamera görüntüsü tamamen sisli / buğulu
+train/images/PublicDataset00862.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00868.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00876.jpg,0,0,1,gün batımı belirgin
+train/images/PublicDataset00877.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00884.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00889.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00895.jpg,1,0,0,bulut belirgin
+train/images/PublicDataset00905.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/PublicDataset00907.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00913.jpg,0,0,1,güçlü güneş parlaması
+train/images/PublicDataset00915.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00917.jpg,0,0,1,gün batımı belirgin
+train/images/PublicDataset00927.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00929.jpg,0,0,1,gün batımı belirgin
+train/images/PublicDataset00939.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00940.jpg,0,1,0,sis/pus belirgin
+train/images/PublicDataset00947.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00949.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00950.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00954.jpg,1,0,0,bulut belirgin
+train/images/PublicDataset00955.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00961.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/PublicDataset00969.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00985.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00986.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/PublicDataset00987.jpg,1,0,0,bulut belirgin
+train/images/PublicDataset00991.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00017.jpg,0,1,1,sis/pus + gün batımı belirgin
+train/images/WEB00176.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00177.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00180.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00198.jpg,1,0,0,bulut belirgin
+train/images/WEB00267.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00500.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00532.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00546.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00551.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00637.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00649.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00654.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00670.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00721.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00843.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00849.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00852.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00853.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00854.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00856.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00896.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00905.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00899.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00900.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00907.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00914.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00916.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00921.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00934.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00936.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00938.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00945.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00948.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00953.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00956.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00960.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00961.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00967.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00986.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00988.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00996.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB00999.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01004.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01015.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01021.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01024.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01026.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01028.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01040.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01041.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01048.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01051.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01053.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01054.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01058.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01063.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01064.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01074.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01077.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01254.jpg,1,0,0,bulut belirgin
+train/images/WEB01257.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01279.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01323.jpg,1,0,0,bulut belirgin
+train/images/WEB01324.jpg,1,0,0,bulut belirgin
+train/images/WEB01337.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01340.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01358.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01375.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01376.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01383.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01392.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01394.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01396.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01698.jpg,1,0,0,bulut belirgin
+train/images/WEB01699.jpg,1,0,0,bulut belirgin
+train/images/WEB01700.jpg,1,0,0,bulut belirgin
+train/images/WEB01701.jpg,1,0,0,bulut belirgin
+train/images/WEB01702.jpg,1,0,0,bulut belirgin
+train/images/WEB01703.jpg,1,0,0,bulut belirgin
+train/images/WEB01704.jpg,1,0,0,bulut belirgin
+train/images/WEB01705.jpg,1,0,0,bulut belirgin
+train/images/WEB01706.jpg,1,0,0,bulut belirgin
+train/images/WEB01707.jpg,1,0,0,bulut belirgin
+train/images/WEB01708.jpg,1,0,0,bulut belirgin
+train/images/WEB01709.jpg,1,0,0,bulut belirgin
+train/images/WEB01710.jpg,1,0,0,bulut belirgin
+train/images/WEB01812.jpg,1,0,0,bulut belirgin
+train/images/WEB01813.jpg,1,0,0,bulut belirgin
+train/images/WEB01817.jpg,1,0,0,bulut belirgin
+train/images/WEB01818.jpg,1,0,0,bulut belirgin
+train/images/WEB01910.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01911.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01951.jpg,1,0,0,bulut belirgin
+train/images/WEB01955.jpg,1,0,0,bulut belirgin
+train/images/WEB01954.jpg,1,0,0,bulut belirgin
+train/images/WEB01961.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB01965.jpg,1,0,0,bulut belirgin
+train/images/WEB02085.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02110.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02147.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02186.jpg,1,0,0,bulut belirgin
+train/images/WEB02187.jpg,1,0,0,bulut belirgin
+train/images/WEB02192.jpg,1,1,0,bulut + sis/pus belirgin
+train/images/WEB02194.jpg,1,0,0,bulut belirgin
+train/images/WEB02219.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02220.jpg,1,0,0,bulut belirgin
+train/images/WEB02228.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02230.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02231.jpg,0,0,1,gün batımı belirgin
+train/images/WEB02237.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02242.jpg,1,0,0,bulut belirgin
+train/images/WEB02244.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02249.jpg,0,1,0,kamera camında yağmur damlaları / buğu
+train/images/WEB02252.jpg,0,1,0,sis/pus belirgin
+train/images/WEB02255.jpg,0,1,0,sis/pus belirgin
+train/images/WEB02268.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02269.jpg,1,0,0,bulut belirgin
+train/images/WEB02273.jpg,1,0,0,bulut belirgin
+train/images/WEB02274.jpg,1,1,0,bulut + sis/pus belirgin
+train/images/WEB02282.jpg,0,1,0,kamera camında yağmur damlaları / buğu
+train/images/WEB02284.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02288.jpg,1,0,0,bulut belirgin
+train/images/WEB02300.jpg,1,0,0,bulut belirgin
+train/images/WEB02305.jpg,0,0,1,gün batımı belirgin
+train/images/WEB03625.jpg,1,0,0,bulut belirgin
+train/images/WEB02316.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02322.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02327.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02330.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02331.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02336.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02337.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02339.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02350.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02382.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02385.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02387.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02393.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02395.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02396.jpg,1,1,0,bulut + sis/pus belirgin
+train/images/WEB02397.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02398.jpg,0,1,0,kamera camında yağmur damlaları / buğu
+train/images/WEB02403.jpg,1,0,0,bulut belirgin
+train/images/WEB02414.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02417.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02421.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02428.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02431.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02439.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02450.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02462.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02464.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02466.jpg,0,1,0,sis/pus belirgin
+train/images/WEB02471.jpg,0,1,0,sis/pus belirgin
+train/images/WEB02473.jpg,1,0,0,bulut belirgin
+train/images/WEB02475.jpg,0,1,0,sis/pus belirgin
+train/images/WEB02479.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02482.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02488.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02496.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02497.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02530.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02532.jpg,1,0,0,bulut belirgin
+train/images/WEB02536.jpg,1,0,0,bulut belirgin
+train/images/WEB02554.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02562.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02563.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02575.jpg,1,0,0,bulut belirgin
+train/images/WEB02586.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02601.jpg,0,0,1,güçlü güneş parlaması
+train/images/WEB02619.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02623.jpg,0,1,1,sis/pus + gün batımı belirgin
+train/images/WEB02628.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02633.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02635.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02637.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02641.jpg,1,0,0,bulut belirgin
+train/images/WEB02644.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02649.jpg,1,0,0,bulut belirgin
+train/images/WEB02661.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02669.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02678.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02680.jpg,1,0,0,bulut belirgin
+train/images/WEB02686.jpg,1,0,0,bulut belirgin
+train/images/WEB02692.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02696.jpg,0,0,1,güçlü güneş parlaması
+train/images/WEB02703.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02704.jpg,0,0,1,gün batımı belirgin
+train/images/WEB02711.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02714.jpg,1,0,0,bulut belirgin
+train/images/WEB02718.jpg,0,0,1,gün batımı belirgin
+train/images/WEB02720.jpg,0,0,1,gün batımı belirgin
+train/images/WEB02728.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02736.jpg,1,0,0,bulut belirgin
+train/images/WEB02739.jpg,1,0,0,bulut belirgin
+train/images/WEB02741.jpg,1,0,0,bulut belirgin
+train/images/WEB02742.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02744.jpg,1,0,0,bulut belirgin
+train/images/WEB02745.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02754.jpg,1,0,0,bulut belirgin
+train/images/WEB02760.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02766.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02769.jpg,0,0,1,gün batımı belirgin
+train/images/WEB02771.jpg,1,0,0,bulut belirgin
+train/images/WEB02779.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02780.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02786.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB02794.jpg,1,0,0,bulut belirgin
+train/images/WEB02800.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02802.jpg,1,0,0,bulut belirgin
+train/images/WEB02807.jpg,1,0,0,bulut belirgin
+train/images/WEB02816.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02824.jpg,1,0,0,bulut belirgin
+train/images/WEB02829.jpg,1,0,0,bulut belirgin
+train/images/WEB02832.jpg,1,0,0,bulut belirgin
+train/images/WEB02834.jpg,1,0,0,bulut belirgin
+train/images/WEB02836.jpg,1,0,0,bulut belirgin
+train/images/WEB02838.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02841.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02845.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02847.jpg,1,0,0,bulut belirgin
+train/images/WEB02850.jpg,0,0,1,gün batımı belirgin
+train/images/WEB02863.jpg,1,0,0,bulut belirgin
+train/images/WEB02869.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02872.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02873.jpg,1,0,0,bulut belirgin
+train/images/WEB02880.jpg,1,0,0,bulut belirgin
+train/images/WEB02884.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02886.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02913.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02916.jpg,0,0,1,gün batımı belirgin
+train/images/WEB02921.jpg,1,0,0,bulut belirgin
+train/images/WEB02924.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02930.jpg,0,0,1,güçlü güneş parlaması
+train/images/WEB02948.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02977.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02979.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02981.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB02997.jpg,1,0,0,bulut belirgin
+train/images/WEB03020.jpg,1,0,0,bulut belirgin
+train/images/WEB03004.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03007.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03010.jpg,1,0,0,bulut belirgin
+train/images/WEB03050.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03059.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03065.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03070.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03081.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03085.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03086.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03101.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03140.jpg,0,0,1,gün batımı belirgin
+train/images/WEB03161.jpg,1,0,0,bulut belirgin
+train/images/WEB03164.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03165.jpg,1,0,0,bulut belirgin
+train/images/WEB03168.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03187.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03189.jpg,1,0,0,bulut belirgin
+train/images/WEB03192.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03194.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03196.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03207.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03210.jpg,1,0,0,bulut belirgin
+train/images/WEB03216.jpg,0,0,1,gün batımı belirgin
+train/images/WEB03219.jpg,0,0,1,gün batımı belirgin
+train/images/WEB03221.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03223.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03224.jpg,1,0,0,bulut belirgin
+train/images/WEB03225.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03226.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03230.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03240.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03250.jpg,1,0,0,bulut belirgin
+train/images/WEB03254.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03263.jpg,1,0,0,bulut belirgin
+train/images/WEB03276.jpg,1,0,0,bulut belirgin
+train/images/WEB03280.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03289.jpg,1,0,0,bulut belirgin
+train/images/WEB03305.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03307.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03321.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03324.jpg,1,0,0,bulut belirgin
+train/images/WEB03330.jpg,1,0,0,bulut belirgin
+train/images/WEB03331.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03340.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03351.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03355.jpg,1,0,0,bulut belirgin
+train/images/WEB03361.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03370.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03371.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03373.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03374.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03375.jpg,1,0,0,bulut belirgin
+train/images/WEB03379.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03385.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03386.jpg,1,0,0,bulut belirgin
+train/images/WEB03389.jpg,1,0,0,bulut belirgin
+train/images/WEB03399.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03408.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03412.jpg,1,0,0,bulut belirgin
+train/images/WEB03418.jpg,1,0,0,bulut belirgin
+train/images/WEB03419.jpg,1,0,0,bulut belirgin
+train/images/WEB03420.jpg,0,1,1,sis/pus + gün batımı belirgin
+train/images/WEB03423.jpg,1,0,0,bulut belirgin
+train/images/WEB03428.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03429.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03430.jpg,1,0,0,bulut belirgin
+train/images/WEB03436.jpg,1,0,0,bulut belirgin
+train/images/WEB03442.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03444.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03466.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03483.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03498.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03499.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03501.jpg,1,0,0,bulut belirgin
+train/images/WEB03502.jpg,1,0,0,bulut belirgin
+train/images/WEB03505.jpg,1,0,0,bulut belirgin
+train/images/WEB03509.jpg,1,0,0,bulut belirgin
+train/images/WEB03518.jpg,1,0,0,bulut belirgin
+train/images/WEB03534.jpg,0,0,1,gün batımı belirgin
+train/images/WEB03537.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03544.jpg,1,0,0,bulut belirgin
+train/images/WEB03545.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03547.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03548.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03549.jpg,1,0,0,bulut belirgin
+train/images/WEB03550.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03556.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03558.jpg,0,0,0,"bulut, sis ya da gün batımı yok"
+train/images/WEB03564.jpg,0,0,1,gün batımı belirgin
+train/images/WEB03566.jpg,1,0,1,bulut + gün batımı belirgin
+train/images/WEB03568.jpg,1,0,0,bulut belirgin
+train/images/WEB03578.jpg,1,0,0,bulut belirgin
+train/images/WEB03579.jpg,1,0,0,bulut belirgin
+train/images/WEB03580.jpg,1,0,0,bulut belirgin
+train/images/WEB03581.jpg,1,0,0,bulut belirgin
+train/images/WEB03586.jpg,0,1,0,kamera camında yağmur damlaları / buğu
+train/images/WEB03599.jpg,1,1,0,kamera camında yağmur damlaları / buğu
+train/images/WEB03604.jpg,1,0,0,bulut belirgin
+train/images/WEB03613.jpg,1,1,0,bulut + sis/pus belirgin
+train/images/WEB03614.jpg,1,0,0,bulut belirgin
+train/images/WEB03617.jpg,0,0,1,gün batımı belirgin
+train/images/WEB03623.jpg,0,1,1,güçlü güneş parlaması
+train/images/WEB03624.jpg,1,0,1,bulut + gün batımı belirgin

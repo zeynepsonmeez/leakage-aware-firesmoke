@@ -100,8 +100,11 @@ document.getElementById("export").onclick = () => {{
 """
 
 
-def build(out, only=None, categories=CATEGORIES, key="hardneg-marks-v1", title="Zor negatif seçimi"):
-    """Write the review page. `only` restricts it to a set of files (used for a second review round)."""
+def build(out, only=None, categories=CATEGORIES, key="hardneg-marks-v1", title="Zor negatif seçimi", draft=None):
+    """Write the review page. `only` restricts it to a set of files (used for later review rounds);
+    `draft` is an optional CSV (file, <categories>, reason) shown as pre-filled suggestions."""
+    suggestions = pd.read_csv(draft).set_index("file") if draft else None
+    initial = {}
     m = pd.read_csv(META_DIR / "manifest.csv")
     normals = m[(m["split_grouped"] == "test") & (m["label"] == 0)].sort_values(["group_id", "file"])
     if only is not None:
@@ -117,9 +120,15 @@ def build(out, only=None, categories=CATEGORIES, key="hardneg-marks-v1", title="
             h, w = img.shape[:2]
             img = cv2.resize(img, (480, round(h * 480 / w)), interpolation=cv2.INTER_AREA)
             cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 90])[1].tofile(str(dst))
-        items.append({"file": f, "name": html.escape(Path(f).stem), "thumb": f"img/{name}"})
+        caption = Path(f).stem
+        if suggestions is not None and f in suggestions.index:
+            s = suggestions.loc[f]
+            initial[f] = {k: True for k, _ in categories if s.get(k, 0) == 1}
+            caption += f" · öneri: {s['reason']}"
+        items.append({"file": f, "name": html.escape(caption), "thumb": f"img/{name}"})
     page = PAGE.format(items=json.dumps(items), cats=json.dumps(categories, ensure_ascii=False),
-                       key=json.dumps(key), title=html.escape(title), initial="{}")
+                       key=json.dumps(key), title=html.escape(title),
+                       initial=json.dumps({f: v for f, v in initial.items() if v}, ensure_ascii=False))
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"{len(items)} normal test images -> {out / 'index.html'}")
 
@@ -172,6 +181,7 @@ def main():
     parser.add_argument("--new-test", action="store_true",
                         help="build a page with the normal test images of split_grouped that were not in "
                              "the version-1 test set (never reviewed), using the three buttons only")
+    parser.add_argument("--draft", default=None, help="with --new-test: CSV of suggested marks to pre-fill")
     parser.add_argument("--split", default="split_grouped", help="test split whose normals --import keeps")
     parser.add_argument("--out", default="hard_negatives.csv", help="output file name in metadata/")
     args = parser.parse_args()
@@ -181,9 +191,11 @@ def main():
         m = pd.read_csv(META_DIR / "manifest.csv")
         normal = m["label"] == 0
         new = set(m.loc[normal & (m["split_grouped"] == "test"), "file"]) - set(m.loc[normal & (m["split_grouped_v1"] == "test"), "file"])
-        build(PROCESSED_DIR / "hardneg_review_v2", only=new,
+        build(PROCESSED_DIR / ("hardneg_review_v2_draft" if args.draft else "hardneg_review_v2"), only=new,
               categories=[c for c in CATEGORIES if c[0] in HARD_NEGATIVE_CATS],
-              key="hardneg-marks-v2-new-test", title="Zor negatif seçimi: yeni test kümesi")
+              key="hardneg-marks-v2-draft" if args.draft else "hardneg-marks-v2-new-test",
+              title="Zor negatif kontrolü: yeni test kümesi" if args.draft else "Zor negatif seçimi: yeni test kümesi",
+              draft=args.draft)
     elif args.round2:
         first = pd.read_csv(args.round2)
         none = first.loc[(first["label_error"] == 1) & (first[HARD_NEGATIVE_CATS].sum(axis=1) == 0), "file"]
