@@ -9,7 +9,7 @@ PROB_COLS = ["p_normal", "p_smoke", "p_fire"]
 
 
 def prediction_files(root):
-    return sorted((root / "outputs" / "preds").glob("*/*.csv"))
+    return sorted((root / "outputs" / "preds").glob("*/seed*/*.csv"))
 
 
 def test_there_are_predictions(root):

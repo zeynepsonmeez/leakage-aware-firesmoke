@@ -9,8 +9,8 @@ The checkpoint with the best validation macro F1 is kept (early stopping on that
 validation and test probabilities are written in the same format as the baseline.
 
 Inputs:  metadata/manifest.csv, data/processed/short<cache>/ (see cache_images.py)
-Outputs: outputs/preds/<run>/<split>_{val,test}.csv, outputs/logs/<run>_<split>.csv,
-         outputs/models/<run>_<split>.pt (not tracked)
+Outputs: outputs/preds/<run>/seed<seed>/<split>_{val,test}.csv, outputs/logs/<run>_<split>_seed<seed>.csv,
+         outputs/models/<run>_<split>_seed<seed>.pt (not tracked)
 """
 import argparse
 import math
@@ -21,6 +21,8 @@ import time
 # with one thread per logical core (28 here) and the workers run out of memory on Windows.
 for var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(var, "1")
+# Required by torch.use_deterministic_algorithms for cuBLAS
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 import numpy as np
 import pandas as pd
@@ -86,7 +88,7 @@ def predict(model, loader, device):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=list(ARCHS), required=True)
-    parser.add_argument("--split", choices=["split_official", "split_random", "split_grouped"], required=True)
+    parser.add_argument("--split", choices=["split_official", "split_random", "split_grouped", "split_grouped_v1"], required=True)
     parser.add_argument("--size", type=int, default=224, help="network input size")
     parser.add_argument("--cache", type=int, default=256, help="short side of the cached images")
     parser.add_argument("--epochs", type=int, default=30)
@@ -100,9 +102,12 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
+    # Deterministic training: the same seed gives the same model (version 1 used cudnn.benchmark)
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
-    torch.backends.cudnn.benchmark = True
+    torch.backends.cudnn.benchmark = False
+    torch.backends.cudnn.deterministic = True
+    torch.use_deterministic_algorithms(True, warn_only=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     run = f"mnv3_{args.arch}" + ("" if args.size == 224 else f"_{args.size}")
 
@@ -119,7 +124,8 @@ def main():
         p = parts[subset]
         ds = ImageSet(root, p["file"].tolist(), p["label"].to_numpy(), transforms(args.size, train))
         return DataLoader(ds, batch_size=args.batch, shuffle=train, drop_last=train, num_workers=args.workers,
-                          pin_memory=True, persistent_workers=args.workers > 0)
+                          pin_memory=True, persistent_workers=args.workers > 0,
+                          generator=torch.Generator().manual_seed(args.seed))
 
     train_dl, val_dl, test_dl = loader("train", True), loader("val", False), loader("test", False)
 
@@ -146,10 +152,10 @@ def main():
     scaler = torch.amp.GradScaler(enabled=device.type == "cuda")
 
     out_models, out_logs = ROOT / "outputs" / "models", ROOT / "outputs" / "logs"
-    out_preds = ROOT / "outputs" / "preds" / run
+    out_preds = ROOT / "outputs" / "preds" / run / f"seed{args.seed}"
     for d in (out_models, out_logs, out_preds):
         d.mkdir(parents=True, exist_ok=True)
-    ckpt = out_models / f"{run}_{args.split}.pt"
+    ckpt = out_models / f"{run}_{args.split}_seed{args.seed}.pt"
 
     print(f"{run} on {args.split}: train {len(parts['train'])}, val {len(parts['val'])}, "
           f"test {len(parts['test'])} | class weights {weights.cpu().numpy().round(3)} | {device}")
@@ -183,7 +189,7 @@ def main():
         if bad_epochs >= args.patience:
             print(f"  early stop: no improvement for {args.patience} epochs")
             break
-    pd.DataFrame(history).to_csv(out_logs / f"{run}_{args.split}.csv", index=False)
+    pd.DataFrame(history).to_csv(out_logs / f"{run}_{args.split}_seed{args.seed}.csv", index=False)
 
     model.load_state_dict(torch.load(ckpt, map_location=device))
     for subset, dl in (("val", val_dl), ("test", test_dl)):

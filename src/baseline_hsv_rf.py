@@ -5,7 +5,7 @@ For each split, the histogram size and min_samples_leaf are chosen on that split
 
 Inputs:  metadata/manifest.csv, data/raw/
 Outputs: data/processed/hsv_hist_<bins>_<size>.npz (feature cache)
-         outputs/preds/hsv_rf/<split>_{val,test}.csv
+         outputs/preds/hsv_rf/seed<seed>/<split>_{val,test}.csv
          outputs/tables/baseline_hsv_rf_tuning.csv, outputs/tables/baseline_hsv_rf_results.csv
          outputs/figures/fig_baseline_hsv_rf_confusion.{png,pdf}
 """
@@ -24,7 +24,7 @@ from tqdm import tqdm
 from common import META_DIR, PROCESSED_DIR, RAW_DIR, ROOT, imread
 from metrics import PROB_COLS, plot_confusions, summarize
 
-SPLITS = ["split_official", "split_random", "split_grouped"]
+SPLITS = ["split_official", "split_random", "split_grouped", "split_grouped_v1"]
 BIN_OPTIONS = [(16, 4, 4), (32, 8, 8)]
 LEAF_OPTIONS = [1, 5]
 
@@ -64,7 +64,8 @@ def main():
     parser.add_argument("--meta", type=str, default=str(META_DIR))
     parser.add_argument("--size", type=int, default=224, help="images are resized to size x size")
     parser.add_argument("--trees", type=int, default=300)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seeds", type=int, nargs="+", default=[42, 43, 44], help="Random Forest seeds")
+    parser.add_argument("--splits", nargs="+", default=SPLITS)
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
 
@@ -72,25 +73,26 @@ def main():
     files = df["file"].tolist()
     feats = {b: load_features(files, Path(args.raw), b, args.size, args.workers) for b in BIN_OPTIONS}
 
-    preds_dir = ROOT / "outputs" / "preds" / "hsv_rf"
     tables, figures = ROOT / "outputs" / "tables", ROOT / "outputs" / "figures"
-    for d in (preds_dir, tables, figures):
+    for d in (tables, figures):
         d.mkdir(parents=True, exist_ok=True)
 
     tuning, results, test_preds = [], [], {}
-    for split in SPLITS:
+    for seed, split in product(args.seeds, args.splits):
+        preds_dir = ROOT / "outputs" / "preds" / "hsv_rf" / f"seed{seed}"
+        preds_dir.mkdir(parents=True, exist_ok=True)
         idx = {s: np.flatnonzero(df[split].to_numpy() == s) for s in ("train", "val", "test")}
         y = df["label"].to_numpy()
         best = None
         for bins, leaf in product(BIN_OPTIONS, LEAF_OPTIONS):
             X = feats[bins]
             model = RandomForestClassifier(n_estimators=args.trees, min_samples_leaf=leaf, max_features="sqrt",
-                                           class_weight="balanced_subsample", n_jobs=-1, random_state=args.seed)
+                                           class_weight="balanced_subsample", n_jobs=-1, random_state=seed)
             model.fit(X[idx["train"]], y[idx["train"]])
             f1 = f1_score(y[idx["val"]], model.predict(X[idx["val"]]), average="macro")
-            tuning.append({"split": split, "bins": "x".join(map(str, bins)), "min_samples_leaf": leaf,
+            tuning.append({"seed": seed, "split": split, "bins": "x".join(map(str, bins)), "min_samples_leaf": leaf,
                            "val_macro_f1": round(f1, 4)})
-            print(f"{split:15s} bins={bins} leaf={leaf}: val macro F1 = {f1:.4f}")
+            print(f"seed {seed} {split:17s} bins={bins} leaf={leaf}: val macro F1 = {f1:.4f}")
             if best is None or f1 > best[0]:
                 best = (f1, bins, leaf, model)
         _, bins, leaf, model = best
@@ -98,11 +100,11 @@ def main():
         for subset in ("val", "test"):
             p = predictions(model, X[idx[subset]], df.iloc[idx[subset]])
             p.to_csv(preds_dir / f"{split}_{subset}.csv", index=False)
-            row = {"model": "hsv_rf", "split": split, "subset": subset, "bins": "x".join(map(str, bins)),
+            row = {"model": "hsv_rf", "seed": seed, "split": split, "subset": subset, "bins": "x".join(map(str, bins)),
                    "min_samples_leaf": leaf}
             row.update(summarize(p))
             results.append(row)
-            if subset == "test":
+            if subset == "test" and seed == args.seeds[0]:
                 test_preds[split] = p
 
     pd.DataFrame(tuning).to_csv(tables / "baseline_hsv_rf_tuning.csv", index=False)
