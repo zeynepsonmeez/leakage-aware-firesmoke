@@ -1,13 +1,18 @@
-"""Evaluate every model on every split with the same rules.
+"""Evaluate every model on every split with the same rules (version 2: several seeds).
 
-Reads the saved probabilities in outputs/preds/<model>/<split>_{val,test}.csv and writes:
+Reads the saved probabilities in outputs/preds/<model>/seed<seed>/<split>_{val,test}.csv. Every score
+is averaged over the available seeds, and every 95% confidence interval comes from a bootstrap over
+near-duplicate groups (metadata/manifest.csv, group_id) in which each resample scores all seeds.
 
-  results_main.csv           accuracy, macro F1 (95% bootstrap CI) and per-class recall on test
-  results_leaked_clean.csv   models trained on the official/random split, scored separately on test
-                             images that do / do not have a training near-duplicate (non-dark only)
-  results_by_size.csv        recall of fire and smoke on the group-aware test set by object size
-  results_false_alarms.csv   false alarm rate on hard negatives, other normals and dark normals,
-                             at the threshold where 90% of validation fire/smoke images raise an alarm
+  results_main.csv           macro F1 per seed, mean, SD and CI; per-class recall (seed mean)
+  results_paired.csv         paired differences between models on the group-aware test set
+  results_leaked_clean.csv   official/random-split models on test images with / without a training
+                             near-duplicate under the calibrated rule (group_images.PURGE_RULE), for all
+                             images and for WEB images only (same source, so no source mix-up)
+  results_by_size.csv        fire and smoke recall on the group-aware test set by largest-box size
+  results_false_alarms.csv   alarm rate on normal test images by hard-negative category (mutually
+                             exclusive), dark normals and other normals; the threshold is set per seed on
+                             validation for 90% fire/smoke recall and the achieved val/test recall is reported
 
 and the matching figures in outputs/figures/.
 """
@@ -22,16 +27,20 @@ import numpy as np
 import pandas as pd
 
 from common import CLASS_NAMES, META_DIR, ROOT
-from group_images import hamming
-from metrics import INK, INK_2, PROB_COLS, SPLIT_NAMES, plot_confusions
+from metrics import INK, INK_2, PROB_COLS, plot_confusions
 
 MODELS = {"hsv_rf": "HSV + Random Forest", "mnv3_small": "MobileNetV3-Small", "mnv3_large": "MobileNetV3-Large",
-          "mnv3_large_384": "MobileNetV3-Large 384"}  # 384 x 384 input, group-aware split only
+          "mnv3_large_384": "MobileNetV3-Large 384"}
 MODEL_COLORS = {"hsv_rf": "#9b9a94", "mnv3_small": "#7aa7e0", "mnv3_large": "#1f5fae", "mnv3_large_384": "#0b2f5e"}
-SPLITS = ["split_official", "split_random", "split_grouped"]
-SPLIT_COLORS = {"split_official": "#2a78d6", "split_random": "#eb6834", "split_grouped": "#1baf7a"}
+SPLITS = ["split_official", "split_random", "split_grouped_v1", "split_grouped"]
+SPLIT_NAMES = {"split_official": "Official split", "split_random": "Random split",
+               "split_grouped_v1": "Group-aware v1", "split_grouped": "Group-aware v2"}
+SPLIT_COLORS = {"split_official": "#2a78d6", "split_random": "#eb6834", "split_grouped_v1": "#9b9a94",
+                "split_grouped": "#1baf7a"}
+SEEDS = [42, 43, 44]
 GRID = "#e4e3df"
 SIZE_BINS = [(0, 8, "< 8 px"), (8, 16, "8-16 px"), (16, np.inf, "> 16 px")]
+DARK = 40
 
 plt.rcParams.update({
     "font.size": 9, "axes.titlesize": 10, "text.color": INK, "axes.labelcolor": INK_2,
@@ -48,38 +57,41 @@ def macro_f1(y, p):
     return np.mean(np.where(denom > 0, 2 * tp / np.maximum(denom, 1), 0.0))
 
 
-def bootstrap_ci(y, p, stat, n_boot, rng):
-    idx = rng.integers(0, len(y), size=(n_boot, len(y)))
-    values = np.array([stat(y[i], p[i]) for i in idx])
-    return np.percentile(values, [2.5, 97.5])
+def group_members(groups):
+    _, inverse = np.unique(groups, return_inverse=True)
+    order = np.argsort(inverse, kind="stable")
+    bounds = np.flatnonzero(np.diff(inverse[order])) + 1
+    return np.split(order, bounds)
 
 
 def group_bootstrap_ci(y, p, groups, stat, n_boot, rng):
-    """Cluster bootstrap: resample near-duplicate groups with replacement and keep all their images.
+    """Cluster bootstrap for one prediction vector: resample groups, keep all their images."""
+    return seed_bootstrap_ci(y, [p], groups, stat, n_boot, rng)
 
-    Images of one group are not independent, so resampling single images gives too narrow intervals.
-    """
-    _, inverse = np.unique(groups, return_inverse=True)
-    members = [np.flatnonzero(inverse == g) for g in range(inverse.max() + 1)]
+
+def seed_bootstrap_ci(y, preds, groups, stat, n_boot, rng):
+    """Cluster bootstrap of the seed-mean of `stat`: each resample of groups scores every seed."""
+    members = group_members(groups)
     values = []
     for _ in range(n_boot):
-        picked = rng.integers(0, len(members), size=len(members))
-        idx = np.concatenate([members[g] for g in picked])
-        values.append(stat(y[idx], p[idx]))
+        idx = np.concatenate([members[g] for g in rng.integers(0, len(members), size=len(members))])
+        values.append(np.mean([stat(y[idx], p[idx]) for p in preds]))
     return np.percentile(values, [2.5, 97.5])
 
 
-def load(model, split, subset):
-    path = ROOT / "outputs" / "preds" / model / f"{split}_{subset}.csv"
-    return pd.read_csv(path) if path.exists() else None
+def load(model, split, subset, seed):
+    path = ROOT / "outputs" / "preds" / model / f"seed{seed}" / f"{split}_{subset}.csv"
+    return pd.read_csv(path).sort_values("file").reset_index(drop=True) if path.exists() else None
 
 
-def nearest_train_distance(manifest, split, hashes):
-    train = hashes[(manifest[split] == "train").to_numpy()]
-    test_mask = (manifest[split] == "test").to_numpy()
-    te = hashes[test_mask]
-    d = np.concatenate([hamming(te[i:i + 256], train).min(1) for i in range(0, len(te), 256)])
-    return pd.Series(d, index=manifest.loc[test_mask, "file"].to_numpy())
+def runs(model, split, subset="test"):
+    """{seed: predictions} for the seeds that exist, all sorted by file."""
+    out = {s: load(model, split, subset, s) for s in SEEDS}
+    return {s: p for s, p in out.items() if p is not None}
+
+
+def argmax(p):
+    return p[PROB_COLS].to_numpy().argmax(1)
 
 
 def save(fig, name):
@@ -89,129 +101,197 @@ def save(fig, name):
     print(f"  saved {name}")
 
 
-def main_results(n_boot, rng, group_of, group_rng):
+def main_results(group_of, n_boot, rng):
     rows = []
     for model in MODELS:
         for split in SPLITS:
-            pr = load(model, split, "test")
-            if pr is None:
+            rs = runs(model, split)
+            if not rs:
                 continue
-            y, p = pr["label"].to_numpy(), pr[PROB_COLS].to_numpy().argmax(1)
-            lo, hi = bootstrap_ci(y, p, macro_f1, n_boot, rng)
-            glo, ghi = group_bootstrap_ci(y, p, pr["file"].map(group_of).to_numpy(), macro_f1, n_boot, group_rng)
-            row = {"model": model, "split": split, "n": len(y), "n_groups": pr["file"].map(group_of).nunique(),
-                   "accuracy": round((y == p).mean(), 4), "macro_f1": round(macro_f1(y, p), 4),
-                   "macro_f1_lo": round(lo, 4), "macro_f1_hi": round(hi, 4),
-                   "macro_f1_group_lo": round(glo, 4), "macro_f1_group_hi": round(ghi, 4)}
+            first = next(iter(rs.values()))
+            y = first["label"].to_numpy()
+            preds = [argmax(p) for p in rs.values()]
+            f1s = [macro_f1(y, p) for p in preds]
+            lo, hi = seed_bootstrap_ci(y, preds, first["file"].map(group_of).to_numpy(), macro_f1, n_boot, rng)
+            row = {"model": model, "split": split, "n": len(y), "seeds": len(rs),
+                   "macro_f1": round(np.mean(f1s), 4), "sd": round(np.std(f1s, ddof=1), 4) if len(f1s) > 1 else np.nan,
+                   "ci_lo": round(lo, 4), "ci_hi": round(hi, 4)}
+            row.update({f"f1_seed{s}": round(f, 4) for s, f in zip(rs, f1s)})
             for k in sorted(CLASS_NAMES):
-                row[f"recall_{CLASS_NAMES[k]}"] = round((p[y == k] == k).mean(), 4)
+                row[f"recall_{CLASS_NAMES[k]}"] = round(np.mean([(p[y == k] == k).mean() for p in preds]), 4)
             rows.append(row)
     return pd.DataFrame(rows)
 
 
-def plot_main(res):
-    fig, ax = plt.subplots(figsize=(6.4, 2.6))
-    models = [m for m in MODELS if m in set(res["model"])]
-    offsets = {s: o for s, o in zip(SPLITS, (-0.22, 0.0, 0.22))}
-    for split in SPLITS:
-        part = res[res["split"] == split].set_index("model").reindex(models)
-        y = np.arange(len(models)) + offsets[split]
-        lo, hi = part["macro_f1_group_lo"], part["macro_f1_group_hi"]  # the more conservative group-level CI
-        ax.errorbar(part["macro_f1"], y, xerr=[part["macro_f1"] - lo, hi - part["macro_f1"]],
-                    fmt="o", color=SPLIT_COLORS[split], ms=6, capsize=0, elinewidth=2, label=SPLIT_NAMES[split])
-        for xv, hi, yv in zip(part["macro_f1"], hi, y):
-            ax.text(hi + 0.003, yv, f"{xv:.3f}", va="center", fontsize=7, color=INK_2)  # right of the CI line
-    ax.set_yticks(range(len(models)), [MODELS[m] for m in models])
-    ax.invert_yaxis()
-    ax.set_xlabel("Test macro F1 (95% CI, bootstrap over near-duplicate groups)")
-    ax.grid(axis="y", visible=False)
-    ax.set_title("Same models, three splits: scores drop on the group-aware split", loc="left")
-    ax.legend(fontsize=8, loc="lower left", bbox_to_anchor=(0, 1.08), ncol=3)
-    save(fig, "fig_results_main")
-
-
-def leaked_clean(manifest, hashes, dark, n_boot, rng, threshold=10):
-    rows = []
-    for split in ["split_official", "split_random"]:
-        dist = nearest_train_distance(manifest, split, hashes)
-        for model in MODELS:
-            pr = load(model, split, "test")
-            if pr is None:
-                continue
-            pr = pr[~pr["file"].map(dark)]
-            leaked = pr["file"].map(dist).to_numpy() <= threshold
-            for name, mask in (("leaked", leaked), ("clean", ~leaked)):
-                y, p = pr.loc[mask, "label"].to_numpy(), pr.loc[mask, PROB_COLS].to_numpy().argmax(1)
-                lo, hi = bootstrap_ci(y, p, macro_f1, n_boot, rng)
-                rows.append({"model": model, "split": split, "subset": name, "n": int(mask.sum()),
-                             "macro_f1": round(macro_f1(y, p), 4), "macro_f1_lo": round(lo, 4), "macro_f1_hi": round(hi, 4)})
-    return pd.DataFrame(rows)
-
-
-def plot_leaked_clean(lc, res):
-    fig, ax = plt.subplots(figsize=(6.4, 2.6))
-    models = [m for m in MODELS if m in set(lc["model"])]
-    part = lc[lc["split"] == "split_random"].set_index(["model", "subset"])
-    grouped = res[res["split"] == "split_grouped"].set_index("model")
-    for i, m in enumerate(models):
-        a, b = part.loc[(m, "leaked"), "macro_f1"], part.loc[(m, "clean"), "macro_f1"]
-        ax.plot([b, a], [i, i], color=GRID, linewidth=3, zorder=1)
-        ax.scatter(a, i, s=60, color=SPLIT_COLORS["split_random"], zorder=3,
-                   label="Random-split test, leaked images" if i == 0 else None)
-        ax.scatter(b, i, s=60, facecolor="white", edgecolor=SPLIT_COLORS["split_random"], linewidth=2, zorder=3,
-                   label="Random-split test, clean images" if i == 0 else None)
-        if m in grouped.index:
-            ax.scatter(grouped.loc[m, "macro_f1"], i, s=60, marker="D", color=SPLIT_COLORS["split_grouped"], zorder=3,
-                       label="Group-aware split (separate model)" if i == 0 else None)
-        ax.text(a + 0.006, i - 0.25, f"{a:.3f}", fontsize=7, color=INK_2)
-        ax.text(b - 0.006, i - 0.25, f"{b:.3f}", fontsize=7, color=INK_2, ha="right")
-    ax.set_yticks(range(len(models)), [MODELS[m] for m in models])
-    ax.set_ylim(len(models) - 0.5, -0.9)
-    ax.set_xlabel("Test macro F1 (non-dark images)")
-    ax.grid(axis="y", visible=False)
-    ax.set_title("Same model, same test set: leaked images are much easier", loc="left")
-    ax.legend(fontsize=7.5, loc="lower left", bbox_to_anchor=(0, 1.08), ncol=2)
-    save(fig, "fig_leaked_vs_clean")
-
-
-def paired_difference(model_a, model_b, group_of, n_boot, rng, split="split_grouped"):
-    """Macro F1 of model_b minus model_a on the same test images, with a paired cluster-bootstrap CI."""
-    a, b = load(model_a, split, "test"), load(model_b, split, "test")
-    if a is None or b is None:
+def paired(model_a, model_b, group_of, n_boot, rng, split="split_grouped"):
+    a, b = runs(model_a, split), runs(model_b, split)
+    if not a or not b:
         return None
-    b = b.set_index("file").loc[a["file"]].reset_index()
-    y = a["label"].to_numpy()
-    pa, pb = a[PROB_COLS].to_numpy().argmax(1), b[PROB_COLS].to_numpy().argmax(1)
-    _, inverse = np.unique(a["file"].map(group_of).to_numpy(), return_inverse=True)
-    members = [np.flatnonzero(inverse == g) for g in range(inverse.max() + 1)]
+    first = next(iter(a.values()))
+    y = first["label"].to_numpy()
+    pa, pb = [argmax(p) for p in a.values()], [argmax(p) for p in b.values()]
+    members = group_members(first["file"].map(group_of).to_numpy())
     diffs = []
     for _ in range(n_boot):
         idx = np.concatenate([members[g] for g in rng.integers(0, len(members), size=len(members))])
-        diffs.append(macro_f1(y[idx], pb[idx]) - macro_f1(y[idx], pa[idx]))
+        diffs.append(np.mean([macro_f1(y[idx], p[idx]) for p in pb]) - np.mean([macro_f1(y[idx], p[idx]) for p in pa]))
     diffs = np.array(diffs)
     lo, hi = np.percentile(diffs, [2.5, 97.5])
-    return {"model_a": model_a, "model_b": model_b, "split": split,
-            "macro_f1_a": round(macro_f1(y, pa), 4), "macro_f1_b": round(macro_f1(y, pb), 4),
-            "difference": round(macro_f1(y, pb) - macro_f1(y, pa), 4), "diff_lo": round(lo, 4), "diff_hi": round(hi, 4),
-            "share_boot_le_0": round((diffs <= 0).mean(), 4)}
+    fa, fb = np.mean([macro_f1(y, p) for p in pa]), np.mean([macro_f1(y, p) for p in pb])
+    return {"model_a": model_a, "model_b": model_b, "split": split, "seeds_a": len(a), "seeds_b": len(b),
+            "macro_f1_a": round(fa, 4), "macro_f1_b": round(fb, 4), "difference": round(fb - fa, 4),
+            "diff_lo": round(lo, 4), "diff_hi": round(hi, 4), "share_boot_le_0": round((diffs <= 0).mean(), 4)}
+
+
+def leaked_flags(manifest, split):
+    """Test images of `split` linked to a training image under the calibrated purge rule."""
+    from group_images import PURGE_RULE, link_pairs
+    files = manifest["file"].tolist()
+    i, j = link_pairs(files, **PURGE_RULE)
+    s = manifest[split].to_numpy()
+    flag = np.zeros(len(files), bool)
+    flag[i[(s[j] == "train") & (s[i] == "test")]] = True
+    flag[j[(s[i] == "train") & (s[j] == "test")]] = True
+    return pd.Series(flag, index=manifest["file"])
+
+
+def leaked_clean(manifest, group_of, n_boot, rng):
+    rows = []
+    source = manifest.set_index("file")["source"]
+    for split in ("split_official", "split_random"):
+        leaked = leaked_flags(manifest, split)
+        for model in ("hsv_rf", "mnv3_small", "mnv3_large"):
+            rs = runs(model, split)
+            if not rs:
+                continue
+            first = next(iter(rs.values()))
+            for scope in ("all", "WEB"):
+                in_scope = np.ones(len(first), bool) if scope == "all" else (first["file"].map(source) == "WEB").to_numpy()
+                for name, mask in (("leaked", first["file"].map(leaked).to_numpy()), ("clean", ~first["file"].map(leaked).to_numpy())):
+                    m = in_scope & mask
+                    y = first.loc[m, "label"].to_numpy()
+                    preds = [argmax(p)[m] for p in rs.values()]
+                    lo, hi = seed_bootstrap_ci(y, preds, first.loc[m, "file"].map(group_of).to_numpy(), macro_f1, n_boot, rng)
+                    rows.append({"model": model, "split": split, "scope": scope, "subset": name, "n": int(m.sum()),
+                                 "macro_f1": round(np.mean([macro_f1(y, p) for p in preds]), 4),
+                                 "ci_lo": round(lo, 4), "ci_hi": round(hi, 4)})
+    return pd.DataFrame(rows)
 
 
 def recall_by_size(manifest, input_size=224):
     side = manifest.set_index("file")["label_box_side"] * input_size
     rows = []
     for model in MODELS:
-        pr = load(model, "split_grouped", "test")
-        if pr is None:
+        rs = runs(model, "split_grouped")
+        if not rs:
             continue
-        pr = pr[pr["label"] > 0].assign(side=lambda d: d["file"].map(side))
-        pred = pr[PROB_COLS].to_numpy().argmax(1)
+        first = next(iter(rs.values()))
+        s = first["file"].map(side).to_numpy()
+        y = first["label"].to_numpy()
         for label in (2, 1):
             for lo, hi, name in SIZE_BINS:
-                mask = (pr["label"].to_numpy() == label) & (pr["side"] >= lo).to_numpy() & (pr["side"] < hi).to_numpy()
-                rows.append({"model": model, "class": CLASS_NAMES[label], "size_bin": name, "n": int(mask.sum()),
-                             "recall": round((pred[mask] == label).mean(), 4) if mask.any() else np.nan,
-                             "detected_as_any_alarm": round((pred[mask] > 0).mean(), 4) if mask.any() else np.nan})
+                m = (y == label) & (s >= lo) & (s < hi)
+                rows.append({"model": model, "class": CLASS_NAMES[label], "size_bin": name, "n": int(m.sum()),
+                             "recall": round(np.mean([(argmax(p)[m] == label).mean() for p in rs.values()]), 4) if m.any() else np.nan,
+                             "any_alarm": round(np.mean([(argmax(p)[m] > 0).mean() for p in rs.values()]), 4) if m.any() else np.nan})
     return pd.DataFrame(rows)
+
+
+def false_alarms(manifest, group_of, n_boot, rng, target=0.90):
+    hard = pd.read_csv(META_DIR / "hard_negatives.csv").set_index("file")
+    dark = manifest.set_index("file")["gray_mean"] < DARK
+    rows = []
+    for model in MODELS:
+        val, test = runs(model, "split_grouped", "val"), runs(model, "split_grouped", "test")
+        if not val or not test:
+            continue
+        first = next(iter(test.values()))
+        files = first["file"]
+        normal = (first["label"] == 0).to_numpy()
+        cats = hard.reindex(files)[["cloud", "fog", "sunset"]].fillna(0).astype(int).to_numpy()
+        ncat = cats.sum(1)
+        subsets = {
+            "positives (fire+smoke)": ~normal,
+            "all normals": normal,
+            "hard negatives (any)": normal & (ncat > 0),
+            "cloud only": normal & (ncat == 1) & (cats[:, 0] == 1),
+            "fog only": normal & (ncat == 1) & (cats[:, 1] == 1),
+            "sunset only": normal & (ncat == 1) & (cats[:, 2] == 1),
+            "2+ kinds": normal & (ncat > 1),
+            "other normals": normal & (ncat == 0),
+            "dark normals": normal & files.map(dark).to_numpy(),
+        }
+        alarms, fire_calls, thresholds, val_recall = [], [], [], []
+        for seed in test:
+            v, t = val[seed], test[seed]
+            score_v = 1 - v.loc[v["label"] > 0, "p_normal"].to_numpy()
+            thr = np.quantile(score_v, 1 - target)
+            thresholds.append(thr)
+            val_recall.append((score_v >= thr).mean())
+            alarms.append(1 - t["p_normal"].to_numpy() >= thr)
+            fire_calls.append(argmax(t) == 2)
+        groups = files.map(group_of).to_numpy()
+        for name, mask in subsets.items():
+            if not mask.any():
+                continue
+            rate = lambda _y, a: a.mean()
+            lo, hi = seed_bootstrap_ci(np.zeros(mask.sum(), int), [a[mask] for a in alarms], groups[mask], rate, n_boot, rng)
+            rows.append({"model": model, "subset": name, "n": int(mask.sum()), "seeds": len(test),
+                         "val_recall": round(np.mean(val_recall), 4),
+                         "alarm_rate": round(np.mean([a[mask].mean() for a in alarms]), 4),
+                         "ci_lo": round(lo, 4), "ci_hi": round(hi, 4),
+                         "argmax_fire_rate": round(np.mean([f[mask].mean() for f in fire_calls]), 4)})
+    return pd.DataFrame(rows)
+
+
+def plot_main(res):
+    models = [m for m in MODELS if m in set(res["model"])]
+    splits = [s for s in SPLITS if s in set(res["split"])]
+    fig, ax = plt.subplots(figsize=(6.6, 3.0))
+    offsets = dict(zip(splits, np.linspace(-0.27, 0.27, len(splits))))
+    for split in splits:
+        part = res[res["split"] == split].set_index("model").reindex(models)
+        y = np.arange(len(models)) + offsets[split]
+        ax.errorbar(part["macro_f1"], y, xerr=[part["macro_f1"] - part["ci_lo"], part["ci_hi"] - part["macro_f1"]],
+                    fmt="o", color=SPLIT_COLORS[split], ms=5, capsize=0, elinewidth=2, label=SPLIT_NAMES[split])
+        for xv, hi, yv in zip(part["macro_f1"], part["ci_hi"], y):
+            if not np.isnan(xv):
+                ax.text(hi + 0.003, yv, f"{xv:.3f}", va="center", fontsize=6.5, color=INK_2)
+    ax.set_yticks(range(len(models)), [MODELS[m] for m in models])
+    ax.invert_yaxis()
+    ax.set_xlabel("Test macro F1, mean of 3 seeds (95% CI, bootstrap over near-duplicate groups)")
+    ax.grid(axis="y", visible=False)
+    ax.set_title("Scores drop once near-duplicates are kept apart", loc="left")
+    ax.legend(fontsize=7.5, loc="lower left", bbox_to_anchor=(0, 1.08), ncol=4)
+    save(fig, "fig_results_main")
+
+
+def plot_leaked_clean(lc, res):
+    part = lc[(lc["split"] == "split_random")]
+    models = [m for m in ("hsv_rf", "mnv3_small", "mnv3_large") if m in set(part["model"])]
+    grouped = res[res["split"] == "split_grouped"].set_index("model")
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.6), sharey=True)
+    for ax, scope in zip(axes, ("all", "WEB")):
+        p = part[part["scope"] == scope].set_index(["model", "subset"])
+        for i, m in enumerate(models):
+            a, b = p.loc[(m, "leaked"), "macro_f1"], p.loc[(m, "clean"), "macro_f1"]
+            ax.plot([b, a], [i, i], color=GRID, linewidth=3, zorder=1)
+            ax.scatter(a, i, s=50, color=SPLIT_COLORS["split_random"], zorder=3, label="leaked" if i == 0 else None)
+            ax.scatter(b, i, s=50, facecolor="white", edgecolor=SPLIT_COLORS["split_random"], linewidth=2, zorder=3,
+                       label="clean" if i == 0 else None)
+            if scope == "all" and m in grouped.index:
+                ax.scatter(grouped.loc[m, "macro_f1"], i, s=50, marker="D", color=SPLIT_COLORS["split_grouped"], zorder=3,
+                           label="group-aware v2 (own model)" if i == 0 else None)
+            ax.text(a, i - 0.28, f"{a:.3f}", fontsize=7, color=INK_2, ha="center")
+            ax.text(b, i - 0.28, f"{b:.3f}", fontsize=7, color=INK_2, ha="center")
+        ax.set_title("All random-split test images" if scope == "all" else "WEB images only", loc="left")
+        ax.set_xlabel("Test macro F1 (mean of 3 seeds)")
+        ax.grid(axis="y", visible=False)
+    axes[0].set_yticks(range(len(models)), [MODELS[m] for m in models])
+    axes[0].set_ylim(len(models) - 0.5, -0.9)
+    axes[0].legend(fontsize=7, loc="lower left", bbox_to_anchor=(0, 1.12), ncol=3)
+    fig.tight_layout()
+    save(fig, "fig_leaked_vs_clean")
 
 
 def plot_by_size(bs):
@@ -230,56 +310,29 @@ def plot_by_size(bs):
         ax.set_ylim(0, 1)
         ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
         ax.grid(axis="x", visible=False)
-    axes[0].set_ylabel("Recall (group-aware test)")
+    axes[0].set_ylabel("Recall (group-aware v2 test)")
     handles, labels = axes[0].get_legend_handles_labels()
     fig.tight_layout(rect=(0, 0, 1, 0.88))
     fig.legend(handles, labels, fontsize=7.5, loc="upper left", ncol=len(models), bbox_to_anchor=(0.06, 1.0))
     save(fig, "fig_recall_by_size")
 
 
-def false_alarms(manifest, dark, target_recall=0.90):
-    hard = pd.read_csv(META_DIR / "hard_negatives.csv").set_index("file")
-    rows = []
-    for model in MODELS:
-        val, test = load(model, "split_grouped", "val"), load(model, "split_grouped", "test")
-        if val is None or test is None:
-            continue
-        # Alarm score = 1 - p(normal); threshold so that target_recall of validation fire/smoke images alarm
-        val_pos = 1 - val.loc[val["label"] > 0, "p_normal"].to_numpy()
-        thr = np.quantile(val_pos, 1 - target_recall)
-        score = 1 - test["p_normal"].to_numpy()
-        alarm = score >= thr
-        argmax = test[PROB_COLS].to_numpy().argmax(1)
-        normal = (test["label"] == 0).to_numpy()
-        is_hard = test["file"].isin(hard.index).to_numpy()
-        is_dark = test["file"].map(dark).to_numpy()
-        subsets = {"positives (fire+smoke)": ~normal, "all normals": normal, "hard negatives": normal & is_hard,
-                   "other normals": normal & ~is_hard, "dark normals": normal & is_dark, "non-dark normals": normal & ~is_dark}
-        for cat in ("cloud", "fog", "sunset"):
-            subsets[f"hard: {cat}"] = normal & test["file"].map(hard[cat]).fillna(0).astype(bool).to_numpy()
-        for name, mask in subsets.items():
-            rows.append({"model": model, "subset": name, "n": int(mask.sum()), "threshold": round(thr, 4),
-                         "alarm_rate": round(alarm[mask].mean(), 4),
-                         "argmax_fire_rate": round((argmax[mask] == 2).mean(), 4),
-                         "argmax_smoke_rate": round((argmax[mask] == 1).mean(), 4)})
-    return pd.DataFrame(rows)
-
-
 def plot_false_alarms(fa):
-    order = ["other normals", "hard negatives", "hard: cloud", "hard: fog", "hard: sunset", "dark normals"]
+    order = ["other normals", "cloud only", "fog only", "sunset only", "2+ kinds", "dark normals"]
     models = [m for m in MODELS if m in set(fa["model"])]
-    fig, ax = plt.subplots(figsize=(6.6, 2.8))
+    fig, ax = plt.subplots(figsize=(7.0, 2.8))
     width = 0.8 / len(models)
     for j, m in enumerate(models):
         v = fa[fa["model"] == m].set_index("subset").reindex(order)
         x = np.arange(len(order)) + (j - (len(models) - 1) / 2) * width
-        ax.bar(x, v["alarm_rate"], width=width * 0.92, color=MODEL_COLORS[m], label=MODELS[m])
+        ax.bar(x, v["alarm_rate"], width=width * 0.92, color=MODEL_COLORS[m], label=MODELS[m],
+               yerr=[v["alarm_rate"] - v["ci_lo"], v["ci_hi"] - v["alarm_rate"]], error_kw={"elinewidth": 0.8, "ecolor": INK_2})
     ns = fa[fa["model"] == models[0]].set_index("subset").reindex(order)["n"]
     ax.set_xticks(range(len(order)), [f"{o}\n(n={n})" for o, n in zip(order, ns)], fontsize=7.5)
     ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     ax.set_ylabel("False alarm rate")
     ax.grid(axis="x", visible=False)
-    ax.set_title("False alarms on normal images at 90% fire/smoke recall (group-aware test)", loc="left", pad=22)
+    ax.set_title("False alarms on normal test images at 90% validation fire/smoke recall (v2)", loc="left", pad=22)
     ax.legend(fontsize=7.5, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=len(models))
     save(fig, "fig_false_alarms")
 
@@ -287,14 +340,14 @@ def plot_false_alarms(fa):
 def plot_training_curves():
     fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.5), sharey=True)
     for ax, arch in zip(axes, ["small", "large"]):
-        for split in SPLITS:
-            path = ROOT / "outputs" / "logs" / f"mnv3_{arch}_{split}.csv"
-            if path.exists():
-                h = pd.read_csv(path)
-                ax.plot(h["epoch"], h["val_macro_f1"], color=SPLIT_COLORS[split], linewidth=2, label=SPLIT_NAMES[split])
-                best = h["val_macro_f1"].idxmax()
-                ax.scatter(h.loc[best, "epoch"], h.loc[best, "val_macro_f1"], s=30, color=SPLIT_COLORS[split], zorder=3)
-        ax.set_title(f"MobileNetV3-{arch.capitalize()}", loc="left")
+        for split in ("split_official", "split_random", "split_grouped"):
+            for seed in SEEDS:
+                path = ROOT / "outputs" / "logs" / f"mnv3_{arch}_{split}_seed{seed}.csv"
+                if path.exists():
+                    h = pd.read_csv(path)
+                    ax.plot(h["epoch"], h["val_macro_f1"], color=SPLIT_COLORS[split], linewidth=1.5, alpha=0.8,
+                            label=SPLIT_NAMES[split] if seed == SEEDS[0] else None)
+        ax.set_title(f"MobileNetV3-{arch.capitalize()} (3 seeds each)", loc="left")
         ax.set_xlabel("Epoch")
     axes[0].set_ylabel("Validation macro F1")
     axes[0].legend(fontsize=7.5, loc="lower right")
@@ -305,39 +358,33 @@ def plot_training_curves():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--n-boot", type=int, default=1000)
-    parser.add_argument("--dark-threshold", type=float, default=40)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
-    rng = np.random.default_rng(args.seed)
     tables = ROOT / "outputs" / "tables"
     (ROOT / "outputs" / "figures").mkdir(parents=True, exist_ok=True)
 
-    manifest = pd.read_csv(META_DIR / "manifest.csv").merge(pd.read_csv(META_DIR / "phash.csv"), on="file")
-    hashes = np.array([int(h, 16) for h in manifest["phash"]], dtype=np.uint64)
-    dark = manifest.set_index("file")["gray_mean"] < args.dark_threshold
-
-    pd.set_option("display.width", 200)
+    manifest = pd.read_csv(META_DIR / "manifest.csv").merge(pd.read_csv(META_DIR / "phash.csv")[["file", "gray_mean"]], on="file")
     group_of = manifest.set_index("file")["group_id"]
-    # separate generator, so the image-level intervals stay identical to earlier runs
-    res = main_results(args.n_boot, rng, group_of, np.random.default_rng(args.seed + 1))
+    rng = lambda k: np.random.default_rng(args.seed + k)   # one generator per table keeps each table reproducible
+
+    pd.set_option("display.width", 220)
+    res = main_results(group_of, args.n_boot, rng(0))
     res.to_csv(tables / "results_main.csv", index=False)
     print("Main results (test):\n" + res.to_string(index=False))
-    lc = leaked_clean(manifest, hashes, dark, args.n_boot, rng)
-    lc.to_csv(tables / "results_leaked_clean.csv", index=False)
-    print("\nLeaked vs clean test images:\n" + lc.to_string(index=False))
-    # Paired comparisons on the group-aware test set; own generator so other results stay unchanged
-    pair_rng = np.random.default_rng(args.seed + 2)
-    pairs = [paired_difference(a, b, group_of, args.n_boot, pair_rng)
-             for a, b in (("mnv3_small", "mnv3_large"), ("hsv_rf", "mnv3_small"), ("mnv3_large", "mnv3_large_384"))]
+    pairs = [paired(a, b, group_of, args.n_boot, rng(1)) for a, b in
+             (("hsv_rf", "mnv3_small"), ("mnv3_small", "mnv3_large"), ("mnv3_large", "mnv3_large_384"))]
     pairs = pd.DataFrame([p for p in pairs if p])
     pairs.to_csv(tables / "results_paired.csv", index=False)
-    print("\nPaired differences (group-aware test, cluster bootstrap):\n" + pairs.to_string(index=False))
+    print("\nPaired differences (group-aware v2 test):\n" + pairs.to_string(index=False))
+    lc = leaked_clean(manifest, group_of, args.n_boot, rng(2))
+    lc.to_csv(tables / "results_leaked_clean.csv", index=False)
+    print("\nLeaked vs clean test images:\n" + lc.to_string(index=False))
     bs = recall_by_size(manifest)
     bs.to_csv(tables / "results_by_size.csv", index=False)
-    print("\nRecall by object size (group-aware test):\n" + bs.to_string(index=False))
-    fa = false_alarms(manifest, dark)
+    print("\nRecall by object size (group-aware v2 test):\n" + bs.to_string(index=False))
+    fa = false_alarms(manifest, group_of, args.n_boot, rng(3))
     fa.to_csv(tables / "results_false_alarms.csv", index=False)
-    print("\nFalse alarms (group-aware test):\n" + fa.to_string(index=False))
+    print("\nFalse alarms (group-aware v2 test):\n" + fa.to_string(index=False))
 
     print("\nFigures:")
     plot_main(res)
@@ -346,10 +393,10 @@ def main():
     plot_false_alarms(fa)
     plot_training_curves()
     for model in MODELS:
-        preds = {s: load(model, s, "test") for s in SPLITS}
+        preds = {s: runs(model, s).get(SEEDS[0]) for s in ("split_official", "split_random", "split_grouped")}
         preds = {s: p for s, p in preds.items() if p is not None}
         if preds:
-            plot_confusions(preds, f"{MODELS[model]}: test confusion matrices (row-normalized)",
+            plot_confusions(preds, f"{MODELS[model]}: test confusion matrices, seed {SEEDS[0]} (row-normalized)",
                             ROOT / "outputs" / "figures" / f"fig_confusion_{model}")
             print(f"  saved fig_confusion_{model}")
 
