@@ -1,25 +1,25 @@
-model,class,size_bin,n,recall,detected_as_any_alarm
-hsv_rf,fire,< 8 px,213,0.7136,0.9765
-hsv_rf,fire,8-16 px,251,0.8964,0.9602
-hsv_rf,fire,> 16 px,698,0.9613,0.9914
-hsv_rf,smoke,< 8 px,12,0.8333,0.8333
-hsv_rf,smoke,8-16 px,43,0.8372,0.8605
-hsv_rf,smoke,> 16 px,761,0.6873,0.862
-mnv3_small,fire,< 8 px,213,0.6995,0.9953
-mnv3_small,fire,8-16 px,251,0.9243,0.9801
-mnv3_small,fire,> 16 px,698,0.9613,0.9957
-mnv3_small,smoke,< 8 px,12,0.8333,0.8333
-mnv3_small,smoke,8-16 px,43,0.6744,0.6744
-mnv3_small,smoke,> 16 px,761,0.8476,0.9041
-mnv3_large,fire,< 8 px,213,0.7183,0.9812
-mnv3_large,fire,8-16 px,251,0.9044,0.9641
-mnv3_large,fire,> 16 px,698,0.9728,0.9957
-mnv3_large,smoke,< 8 px,12,0.9167,0.9167
-mnv3_large,smoke,8-16 px,43,0.9302,0.9302
-mnv3_large,smoke,> 16 px,761,0.9014,0.9619
-mnv3_large_384,fire,< 8 px,213,0.7793,0.9859
-mnv3_large_384,fire,8-16 px,251,0.9402,0.988
-mnv3_large_384,fire,> 16 px,698,0.9814,1.0
-mnv3_large_384,smoke,< 8 px,12,0.8333,0.8333
-mnv3_large_384,smoke,8-16 px,43,0.8372,0.8372
-mnv3_large_384,smoke,> 16 px,761,0.8909,0.9435
+model,class,size_bin,n,recall,any_alarm
+hsv_rf,fire,< 8 px,99,0.303,0.8822
+hsv_rf,fire,8-16 px,136,0.7794,0.9608
+hsv_rf,fire,> 16 px,462,0.9329,0.9863
+hsv_rf,smoke,< 8 px,9,0.8889,0.8889
+hsv_rf,smoke,8-16 px,22,0.4091,0.4091
+hsv_rf,smoke,> 16 px,647,0.6182,0.7599
+mnv3_small,fire,< 8 px,99,0.4276,0.9529
+mnv3_small,fire,8-16 px,136,0.8382,0.973
+mnv3_small,fire,> 16 px,462,0.9545,0.9913
+mnv3_small,smoke,< 8 px,9,0.7407,0.7407
+mnv3_small,smoke,8-16 px,22,0.5909,0.6364
+mnv3_small,smoke,> 16 px,647,0.8697,0.9346
+mnv3_large,fire,< 8 px,99,0.5017,0.9764
+mnv3_large,fire,8-16 px,136,0.8456,0.9877
+mnv3_large,fire,> 16 px,462,0.9574,0.9913
+mnv3_large,smoke,< 8 px,9,0.8889,0.8889
+mnv3_large,smoke,8-16 px,22,0.803,0.8182
+mnv3_large,smoke,> 16 px,647,0.9006,0.9562
+mnv3_large_384,fire,< 8 px,99,0.6532,0.9832
+mnv3_large_384,fire,8-16 px,136,0.8897,0.9828
+mnv3_large_384,fire,> 16 px,462,0.9596,0.9942
+mnv3_large_384,smoke,< 8 px,9,0.8519,0.8519
+mnv3_large_384,smoke,8-16 px,22,0.8182,0.8485
+mnv3_large_384,smoke,> 16 px,647,0.899,0.9696
