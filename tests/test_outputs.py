@@ -40,10 +40,15 @@ def test_main_results_match_predictions(root):
     from evaluate import macro_f1
     res = pd.read_csv(root / "outputs" / "tables" / "results_main.csv")
     for r in res.itertuples():
-        pr = pd.read_csv(root / "outputs" / "preds" / r.model / f"{r.split}_test.csv")
-        f1 = macro_f1(pr["label"].to_numpy(), pr[PROB_COLS].to_numpy().argmax(1))
-        assert round(f1, 4) == pytest.approx(r.macro_f1, abs=1e-4), (r.model, r.split)
-        assert r.macro_f1_group_lo <= r.macro_f1 <= r.macro_f1_group_hi
+        paths = sorted((root / "outputs" / "preds" / r.model).glob(f"seed*/{r.split}_test.csv"))
+        assert len(paths) == r.seeds, (r.model, r.split)
+        f1s = []
+        for path in paths:
+            pr = pd.read_csv(path)
+            f1s.append(macro_f1(pr["label"].to_numpy(), pr[PROB_COLS].to_numpy().argmax(1)))
+            assert round(f1s[-1], 4) == pytest.approx(getattr(r, f"f1_{path.parent.name}"), abs=1e-4), path
+        assert round(np.mean(f1s), 4) == pytest.approx(r.macro_f1, abs=1e-4), (r.model, r.split)
+        assert r.ci_lo <= r.macro_f1 <= r.ci_hi
 
 
 def test_readme_quotes_the_group_aware_results(root):

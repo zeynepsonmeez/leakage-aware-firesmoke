@@ -11,12 +11,14 @@ a classical baseline (HSV color histogram + Random Forest) and lightweight CNNs 
 1. **The official D-Fire split leaks.** 55% of the official test images have a near-duplicate
    (pHash distance <= 10) in the training set, mostly consecutive frames of the same surveillance
    cameras. Exact-duplicate checks (MD5) find none of them.
-2. **Leakage inflates every model by 6-9 macro-F1 points.** On a group-aware split that keeps
-   near-duplicates together, MobileNetV3-Large drops from 0.963 to 0.900 and the color baseline from
-   0.876 to 0.783. The same model scores 0.970 on leaked and 0.931 on clean test images.
-3. **CNNs beat color features, mainly on smoke and on false alarms.** On the leakage-free split,
-   MobileNetV3 is 10 points better than the baseline. The baseline raises an alarm on 43% of sunsets;
-   the CNNs on under 2% of clouds and sunsets, but fog and haze still cause false alarms.
+2. **Leakage inflates every model.** On a group-aware split that keeps near-duplicates together
+   (pHash and CNN embeddings, calibrated on 150 hand-labeled pairs), MobileNetV3-Large drops from
+   0.963 to 0.890 and the color baseline from 0.877 to 0.680 (mean of 3 seeds). On the random split the
+   same Large model scores 0.972 on leaked and 0.920 on clean test images.
+3. **CNNs beat color features, mainly on smoke and on false alarms.** On the group-aware split,
+   MobileNetV3-Small is 0.19 macro F1 above the baseline, Large adds 0.019 and a 384 x 384 input another
+   0.022 (all three differences significant). At 90% fire/smoke recall the baseline raises an alarm on
+   43% of normal images, MobileNetV3-Large on 2.3%; fog and haze remain the main false-alarm source.
 4. **D-Fire labels are noisy.** 17% of the most confident model errors turned out to be label errors,
    mostly visible flames annotated only as smoke.
 
@@ -76,14 +78,20 @@ against the box counts in the D-Fire README. Eight smoke boxes that overshoot th
 
 ### 3.1 Near-duplicate groups
 
-Every image gets a 64-bit perceptual hash (pHash). Two images are linked when their hashes differ in
-at most 10 bits; the threshold was chosen by inspecting image pairs at distances 0-16. Linked images
-are merged into groups with union-find, so a group can be a whole video or a fixed camera.
+Every image gets a 64-bit perceptual hash (pHash) and a ResNet50 (ImageNet) embedding. Two images are
+linked when their pHashes differ in at most 10 bits and their embeddings have cosine similarity >= 0.5,
+or when the cosine similarity alone is >= 0.90 (`GROUP_RULE` in `src/group_images.py`). Linked images
+are merged into connected components, so a group can be a whole video or a fixed camera.
 
-Very dark images have nearly identical pHashes whatever the scene, so they chained unrelated cameras
-into one group of 2,880 images. Images with mean gray level below 40 are therefore only linked at
-distance <= 2. The result is 10,157 groups: 9,266 single images and three large groups (3,739, 1,318
-and 718 images) from fixed AoF cameras.
+The rule was chosen on 150 image pairs drawn across pHash and cosine ranges and labeled by hand as
+"same scene" or not (`metadata/review/calibration_verdicts.csv`). The first version of this project
+used pHash alone (distance <= 10, <= 2 for dark images); it agreed with the hand labels on 47% of the
+pairs, the current rule on 81% (`grouping_rules.csv`). Looser rules agreed more often but chained
+unrelated scenes into one group of up to 16,081 images. The result is 7,767 groups: 6,823 single images
+and three large groups (6,185, 1,336 and 717 images), mostly fixed AoF cameras.
+
+47.5% of the AoF images have a near-duplicate in another source, mostly in `WEB`
+(`source_overlap.csv`); the sources are therefore not independent, and no source hold-out is reported.
 
 ### 3.2 Splits
 
@@ -91,11 +99,14 @@ and 718 images) from fixed AoF cameras.
 |---|---|---|
 | Official | D-Fire's own `test/` folder; validation drawn at random from `train/` | 65 / 15 / 20 % |
 | Random | image-level, stratified by class | 70 / 15 / 15 % |
-| **Group-aware** | `StratifiedGroupKFold` on the near-duplicate groups; groups larger than 500 images fixed to train | 70.7 / 14.6 / 14.6 % |
+| Group-aware v1 | the same on the pHash-only groups of the first version | 70.7 / 14.6 / 14.6 % |
+| **Group-aware (v2)** | `StratifiedGroupKFold` on the near-duplicate groups; groups larger than 500 images fixed to train; then purging | 79.4 / 10.8 / 9.9 % |
 
-All random steps use seed 42. In the group-aware split no group crosses subsets. Because the large
-AoF groups go to training, its test set has more internet images (74%) and more fire images (37% vs
-23% in training) than the other splits; section 4.3 separates this effect from leakage.
+All split steps use seed 42. In the group-aware split no group crosses subsets. Purging then moves every
+validation or test group with a near-duplicate in training under a more lenient rule (pHash <= 16 with
+cosine >= 0.7, or cosine >= 0.90) into training, repeated until none is left. Because the large AoF
+groups go to training, its test set has mostly internet images (90%) and more fire images (33% vs 26%
+in training) than the other splits; section 4.3 separates this effect from leakage.
 
 ### 3.3 Models
 
@@ -110,25 +121,29 @@ edge are kept. Augmentation: random resized crop of 85-100% of the area, horizon
 contrast and saturation jitter; hue is never changed because color is the main cue for fire.
 Class-weighted cross-entropy, AdamW (backbone 3e-4, head 1e-3, weight decay 1e-4), batch 64, one epoch
 of warm-up then cosine decay, mixed precision, up to 30 epochs with early stopping on validation macro
-F1 (patience 5). Every model is trained once per split.
+F1 (patience 5). Every model is trained with seeds 42, 43 and 44 with deterministic GPU settings;
+results are seed means. On the v1 split the CNNs were trained with seed 42 only.
 
 ### 3.4 Evaluation
 
 - **Metric:** macro F1 on the test set (argmax decision), plus per-class recall.
 - **Confidence intervals:** 95% bootstrap over near-duplicate groups (images of one group are resampled
-  together), and paired bootstrap for differences between models on the same test images.
+  together) of the seed-mean score, and paired bootstrap for differences between models on the same
+  test images.
 - **Leaked vs clean:** test images of the random and official splits are divided by whether they have a
-  training near-duplicate (distance <= 10); the same model is scored on both parts. Dark images are left
-  out because pHash is unreliable for them.
+  training near-duplicate under the lenient purging rule; the same model is scored on both parts, for
+  all test images and for `WEB` images only.
 - **Object size:** fire and smoke recall by the short side of the largest box at 224 x 224 (< 8 px,
   8-16 px, > 16 px).
-- **Hard negatives:** the 1,172 normal test images of the group-aware split were reviewed by hand, without
-  model predictions, in two rounds; 823 show clouds (472), fog or haze (175) or sunsets (301). False
-  alarms are counted at the threshold on `1 - p(normal)` where 90% of validation fire/smoke images raise
-  an alarm.
-- **Label check:** the 126 test images that MobileNetV3-Large misclassifies with probability >= 0.95 were
-  labeled "label error", "model error" or "unsure". Draft verdicts came from an AI assistant; the author
-  reviewed all 126 and changed 19.
+- **Hard negatives:** the 748 normal test images of the v2 split were marked by hand, without model
+  predictions, as clouds (250), fog or haze (77), sunsets (100) or none of these; 364 show at least one.
+  115 of them were already marked by the author in the first version; for the other 633, draft marks
+  came from an AI assistant, and the author reviewed all 633 and accepted them unchanged.
+  False alarms are counted at the threshold on `1 - p(normal)` where exactly 90% of validation fire/smoke
+  images raise an alarm, in mutually exclusive categories (one kind only, or two or more kinds).
+- **Label check** (v1 split): the 126 test images that MobileNetV3-Large misclassifies with probability
+  >= 0.95 were labeled "label error", "model error" or "unsure". Draft verdicts came from an AI assistant;
+  the author reviewed all 126 and changed 19.
 - **Grad-CAM:** for every correctly classified fire/smoke test image, the share of the heat map inside
   the label's boxes is compared with the share of the image the boxes cover.
 
@@ -144,33 +159,37 @@ Share of non-dark test images with a training near-duplicate (`split_leakage.csv
 |---|---|---|---|---|
 | Official split | 26.2% | 43.5% | 50.8% | 54.8% |
 | Random split | 25.4% | 42.3% | 50.1% | 54.6% |
-| Group-aware split | 0.0% | 0.2% | 0.5% | 1.7% |
+| Group-aware v1 | 0.0% | 0.2% | 0.5% | 1.7% |
+| Group-aware v2 | 0.0% | 0.0% | 0.4% | 1.9% |
 
-For surveillance (`AoF`) images of the official test set the share is 96% at distance <= 8.
+Under the lenient purging rule, 67% of the non-dark official test images and none of the v2 test images
+have a training near-duplicate; v1 still had 34%, one reason it was replaced. For surveillance (`AoF`) images of the
+official test set the pHash share is 96% at distance <= 8.
 
 ### 4.2 Main results
 
-Macro F1 with 95% group-bootstrap confidence intervals (`results_main.csv`):
+Macro F1, mean of 3 seeds (± standard deviation over seeds) with 95% group-bootstrap confidence
+intervals on the v2 split (`results_main.csv`). v1 CNN results are from seed 42 only.
 
-| Model | Official | Random | Group-aware |
-|---|---|---|---|
-| HSV + Random Forest | 0.876 | 0.882 | 0.783 [0.752, 0.811] |
-| MobileNetV3-Small | 0.951 | 0.939 | 0.883 [0.842, 0.917] |
-| MobileNetV3-Large | 0.963 | 0.955 | 0.900 [0.875, 0.921] |
-| MobileNetV3-Large, 384 x 384 | | | 0.921 [0.892, 0.943] |
+| Model | Official | Random | Group-aware v1 | Group-aware v2 |
+|---|---|---|---|---|
+| HSV + Random Forest | 0.877 | 0.880 | 0.792 | 0.680 ± 0.004 [0.638, 0.717] |
+| MobileNetV3-Small | 0.952 | 0.947 | 0.883 | 0.871 ± 0.008 [0.847, 0.893] |
+| MobileNetV3-Large | 0.963 | 0.955 | 0.900 | 0.890 ± 0.011 [0.864, 0.910] |
+| MobileNetV3-Large, 384 x 384 | | | 0.921 | 0.912 ± 0.014 [0.893, 0.928] |
 
 ![Main results](outputs/figures/fig_results_main.png)
 
-Paired differences on the group-aware test set (`results_paired.csv`):
+Paired differences on the v2 test set (`results_paired.csv`):
 
 | Comparison | Difference in macro F1 | 95% CI | Significant |
 |---|---|---|---|
-| MobileNetV3-Small vs HSV + RF | +0.100 | [+0.039, +0.149] | yes |
-| MobileNetV3-Large vs -Small | +0.017 | [-0.027, +0.065] | no |
-| Large 384 vs Large 224 | +0.021 | [-0.007, +0.049] | no |
+| MobileNetV3-Small vs HSV + RF | +0.191 | [+0.163, +0.223] | yes |
+| MobileNetV3-Large vs -Small | +0.019 | [+0.008, +0.031] | yes |
+| Large 384 vs Large 224 | +0.022 | [+0.011, +0.034] | yes |
 
-Recall per class on the group-aware split: the baseline recognizes fire well (0.90) but not smoke
-(0.70) or normal (0.75); MobileNetV3-Large reaches 0.90-0.91 on all three classes.
+Recall per class on the v2 split: the baseline recognizes fire (0.81) better than smoke (0.62) or
+normal (0.62); MobileNetV3-Large reaches 0.87-0.90 on all three classes.
 
 ### 4.3 Leakage versus test-set composition
 
@@ -178,42 +197,47 @@ The group-aware test set differs from the others in composition, so its lower sc
 from harder images. Scoring one model on the leaked and clean parts of the same test set isolates the
 leakage effect (`results_leaked_clean.csv`, random split):
 
-| Model | Leaked test images | Clean test images | Group-aware split |
-|---|---|---|---|
-| HSV + Random Forest | 0.937 | 0.780 | 0.783 |
-| MobileNetV3-Small | 0.955 | 0.909 | 0.883 |
-| MobileNetV3-Large | 0.970 | 0.931 | 0.900 |
+| Model | Leaked | Clean | Leaked, `WEB` only | Clean, `WEB` only | Group-aware v2 |
+|---|---|---|---|---|---|
+| HSV + Random Forest | 0.947 | 0.731 | 0.927 | 0.738 | 0.680 |
+| MobileNetV3-Small | 0.970 | 0.899 | 0.959 | 0.898 | 0.871 |
+| MobileNetV3-Large | 0.972 | 0.920 | 0.965 | 0.920 | 0.890 |
 
-For the baseline, the clean images and the group-aware split give the same score. For the CNNs most of
-the drop is leakage and about 3 points come from the harder group-aware test set.
+The gap stays when only internet images are compared, so it is not a camera-versus-internet effect.
+Most of the drop is leakage; the remaining 3-5 points come from the harder v2 test set.
 
 ![Leaked vs clean](outputs/figures/fig_leaked_vs_clean.png)
 
 ### 4.4 Small objects
 
-Fire recall falls to 0.70-0.72 for flames shorter than 8 px at 224 x 224 (0.78 at 384 x 384), against
-0.96-0.98 for flames over 16 px. Yet 98-99% of these small-fire images still raise an alarm, mostly as
-smoke: in distant fires the visible smoke column dominates the image (`results_by_size.csv`).
+On the v2 split, fire recall for flames shorter than 8 px at 224 x 224 is 0.30 for the baseline, 0.43
+for Small and 0.50 for Large (0.65 at 384 x 384), against 0.93-0.96 for flames over 16 px. Yet 88-98%
+of these small-fire images still raise an alarm, mostly as smoke: in distant fires the visible smoke
+column dominates the image (`results_by_size.csv`).
 
 ### 4.5 False alarms on hard negatives
 
-At 90% fire/smoke recall (`results_false_alarms.csv`):
+Alarm rate on normal images of the v2 test set at 90% validation fire/smoke recall, seed means
+(`results_false_alarms.csv`):
 
-| Hard negatives | HSV + RF | MobileNetV3-Small | MobileNetV3-Large | Large 384 |
+| Normal images | HSV + RF | MobileNetV3-Small | MobileNetV3-Large | Large 384 |
 |---|---|---|---|---|
-| Clouds (472) | 29.4% | 0.2% | 1.3% | 0.2% |
-| Fog / haze (175) | 12.6% | 18.9% | 1.7% | 0.6% |
-| Sunsets (301) | 43.2% | 0.3% | 0.3% | 0.0% |
+| All normals (748) | 42.9% | 4.7% | 2.3% | 1.4% |
+| Clouds only (193) | 28.3% | 3.6% | 1.4% | 1.2% |
+| Fog / haze only (66) | 53.0% | 13.1% | 5.6% | 3.0% |
+| Sunsets only (42) | 58.7% | 0.8% | 0.0% | 1.6% |
+| Two or more kinds (63) | 74.6% | 6.9% | 1.6% | 1.6% |
+| None of these (384) | 41.6% | 3.9% | 2.5% | 1.2% |
 
 The color baseline mistakes orange skies for flames and grey clouds for smoke. The CNNs handle clouds
-and sunsets, but fog and haze remain their main false-alarm source: without a threshold, Large calls
-23% of fog images smoke.
+and sunsets, but fog and haze remain their main false-alarm source. The fog category is small, so its
+intervals are wide (Large: 1.7-18.2%).
 
 ![False alarms](outputs/figures/fig_false_alarms.png)
 
 ### 4.6 Errors and label noise
 
-MobileNetV3-Large makes 300 errors on 3,150 group-aware test images: 118 false alarms, 49 missed fires
+This analysis was done on the v1 split (seed 42). MobileNetV3-Large makes 300 errors on 3,150 group-aware test images: 118 false alarms, 49 missed fires
 and 133 confusions between fire and smoke. Of the 126 confident errors, 97 are model errors, 21 (17%)
 label errors and 8 unclear (`metadata/label_check.csv`). All false alarms are genuine model errors
 (fog, low clouds, a fogged lens); the label errors are almost all fire/smoke confusions.
@@ -221,7 +245,7 @@ label errors and 8 unclear (`metadata/label_check.csv`). All false alarms are ge
 ### 4.7 Where the model looks
 
 Median share of Grad-CAM attention inside the label boxes, against the share of the image the boxes
-cover (`gradcam_box_energy_summary.csv`):
+cover (v1 split, seed 42, `gradcam_box_energy_summary.csv`):
 
 | | Box area | Attention inside boxes | Ratio |
 |---|---|---|---|
@@ -238,9 +262,8 @@ Attention is concentrated on the flames and smoke, and even more so at night, so
 
 - pHash is unreliable for very dark images; leakage among night images may be underestimated.
 - The group-aware test set has a different composition from the training set (section 3.2).
-- Each CNN was trained once; GPU training is not bit-exact, so retraining gives slightly different numbers.
-- Hard negatives were selected by one reviewer; the first round missed many fog images and was
-  corrected in a second round.
+- Three seeds show the training variance (up to 0.014 macro F1) but not the variance of the split itself.
+- Hard negatives were marked by one reviewer, with AI drafts for most of the v2 images.
 - D-Fire labels were not corrected; about one in six confident model errors is a label error.
 - Grad-CAM maps are 7 x 7 at 224 x 224 and coarse for small flames.
 
@@ -276,8 +299,9 @@ starting with `PublicDataset` remain under their original licenses.
 |---|---|---|
 | Labels and cleaning | `python convert_labels.py` | `metadata/labels.csv` |
 | | `python clean_data.py` | `metadata/clean.csv` |
-| Grouping and splits | `python group_images.py` | `metadata/phash.csv`, `metadata/groups.csv` |
-| | `python make_splits.py` | `metadata/manifest.csv` (all three splits) |
+| Grouping and splits | `python embed_images.py` | `data/processed/embeddings_resnet50.npz` |
+| | `python group_images.py` | `metadata/phash.csv`, `metadata/groups.csv` |
+| | `python make_splits.py` | `metadata/manifest.csv` (all four splits) |
 | Exploration | `python eda.py` | `outputs/figures/fig_*.png`, `outputs/tables/eda_*.csv` |
 | Baseline | `python baseline_hsv_rf.py` | `outputs/preds/hsv_rf/` |
 | CNNs | `python cache_images.py --short-side 256` | resized images in `data/processed/` |
