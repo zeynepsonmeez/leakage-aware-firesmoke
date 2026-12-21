@@ -1,0 +1,5 @@
+label,reviewed,unsure,errors,error_rate,ci_lo,ci_hi,most_common_correction
+normal,70.0,0.0,0.0,0.0,0.0,0.052,
+smoke,65.0,0.0,3.0,0.0462,0.0158,0.1271,should_normal
+fire,65.0,1.0,3.0,0.0469,0.0161,0.129,should_smoke
+dataset (class-weighted),,,,0.0253,,,
