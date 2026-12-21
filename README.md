@@ -19,8 +19,11 @@ a classical baseline (HSV color histogram + Random Forest) and lightweight CNNs 
    MobileNetV3-Small is 0.19 macro F1 above the baseline, Large adds 0.019 and a 384 x 384 input another
    0.022 (all three differences significant). At 90% fire/smoke recall the baseline raises an alarm on
    43% of normal images, MobileNetV3-Large on 2.3%; fog and haze remain the main false-alarm source.
-4. **D-Fire labels are noisy.** 17% of the most confident model errors turned out to be label errors,
-   mostly visible flames annotated only as smoke.
+4. **D-Fire labels are mostly right, but noisy where models fail.** In a blind random sample of 200
+   images, 2.5% of the labels are wrong (class-weighted); among the most confident model errors, 17%.
+5. **No "dark means fire" shortcut.** Darkening normal images lowers the share called fire (2.1% to
+   0.5%), and masking the labeled flames removes most fire calls by day (43% left, 99% when an equal
+   area elsewhere is masked).
 
 ![Near-duplicate leakage from train into test](outputs/figures/fig_leakage_curve.png)
 
@@ -237,10 +240,27 @@ intervals are wide (Large: 1.7-18.2%).
 
 ### 4.6 Errors and label noise
 
-This analysis was done on the v1 split (seed 42). MobileNetV3-Large makes 300 errors on 3,150 group-aware test images: 118 false alarms, 49 missed fires
+**Dataset-wide label noise.** 200 images drawn at random from the whole dataset (70 normal, 65 smoke,
+65 fire), shown without any model prediction, were checked by the author (`label_noise.py`,
+`outputs/tables/label_noise.csv`):
+
+| Label | Reviewed | Wrong | Rate | 95% CI (Wilson) |
+|---|---|---|---|---|
+| Normal | 70 | 0 | 0.0% | [0.0, 5.2] |
+| Smoke | 65 | 3 | 4.6% | [1.6, 12.7] |
+| Fire | 64 (+1 unsure) | 3 | 4.7% | [1.6, 12.9] |
+| Dataset, class-weighted | | | 2.5% | |
+
+Wrong smoke labels were scenes without smoke or with a visible flame; wrong fire labels were smoke only
+or no fire. An AI assistant labeled the same sample blindly beforehand, only to measure agreement; it
+agreed with the author on 96% of the 168 images both decided (Cohen's kappa 0.24, low because almost
+all labels are correct). The author's verdicts are the ones reported.
+
+**Confident errors.** This analysis was done on the v1 split (seed 42). MobileNetV3-Large makes 300 errors on 3,150 group-aware test images: 118 false alarms, 49 missed fires
 and 133 confusions between fire and smoke. Of the 126 confident errors, 97 are model errors, 21 (17%)
 label errors and 8 unclear (`metadata/label_check.csv`). All false alarms are genuine model errors
-(fog, low clouds, a fogged lens); the label errors are almost all fire/smoke confusions.
+(fog, low clouds, a fogged lens); the label errors are almost all fire/smoke confusions. Label errors
+are thus about seven times more common among confident model errors than in the dataset as a whole.
 
 ### 4.7 Where the model looks
 
@@ -258,14 +278,49 @@ Attention is concentrated on the flames and smoke, and even more so at night, so
 
 ![Grad-CAM attention inside boxes](outputs/figures/fig_gradcam_box_energy.png)
 
+### 4.8 Intervention test for a "dark means fire" shortcut
+
+Grad-CAM only shows where the model looks, so the images were also changed and re-scored
+(`shortcut_test.py`, MobileNetV3-Large, v2 split, 3 seeds, fire test images each seed calls fire):
+
+| Change | Day fire images (435) | Night fire images (61) |
+|---|---|---|
+| Mask an equal area away from the flames (control) | 99% still fire | 99% still fire |
+| Mask the labeled flames (inpainting) | 64% | 92% |
+| Mask the flames, boxes +50%, dark fill | 43% [41, 49] | 84% [76, 91] |
+
+| Change | Day normal images (715) called fire |
+|---|---|
+| As is | 2.1% |
+| Darkened to the typical night brightness | 0.5% |
+
+Darkness alone does not make the model say fire; it lowers the fire calls. By day, removing the labeled
+flames removes most fire calls. At night most images stay fire after masking; inspection showed that
+these images contain flames without a box (incomplete labels) and glow that the masks do not cover.
+When all visible flames are masked by hand the fire probability falls to about zero, so the night result
+points to incomplete boxes rather than a shortcut, but this was checked on examples only.
+
+![Shortcut test](outputs/figures/fig_shortcut_test.png)
+
 ## 5. Limitations
 
 - pHash is unreliable for very dark images; leakage among night images may be underestimated.
 - The group-aware test set has a different composition from the training set (section 3.2).
 - Three seeds show the training variance (up to 0.014 macro F1) but not the variance of the split itself.
 - Hard negatives were marked by one reviewer, with AI drafts for most of the v2 images.
-- D-Fire labels were not corrected; about one in six confident model errors is a label error.
+- D-Fire labels were not corrected: about 2.5% of all labels and one in six confident model errors are
+  wrong, and some flames have no box, which weakens the night masking test.
+- Error analysis and Grad-CAM were done on the v1 split with one seed.
 - Grad-CAM maps are 7 x 7 at 224 x 224 and coarse for small flames.
+- Each hand review (calibration pairs, hard negatives, label noise) was done by one person.
+
+### Use of AI tools
+
+An AI coding assistant helped write the code and the text. All reviews of images were decided by the
+author: the calibration pairs and the label-noise sample were labeled by the author without AI
+suggestions. For hard negatives (633 v2 images) and the confident-error check (126 images), the AI
+prepared draft labels; the author reviewed every image, changing 0 and 19 of them. The AI's blind
+label-noise verdicts were used only to report agreement.
 
 ## 6. Relation to prior work
 
@@ -274,8 +329,9 @@ Hamming distance <= 5, 46.0% of the official test images have a near-duplicate i
 project: 46.7% at distance <= 4), and YOLOv8 mAP@0.5 is about 2.9 points lower on clean test images.
 They divided the official test set into clean and duplicate images without re-splitting or retraining.
 This project studies image classification, re-splits by near-duplicate groups and retrains every model,
-separates leakage from test-set composition, reports leakage across thresholds, corrects the grouping
-for dark images, and adds hard-negative false alarms, a label-noise check and a Grad-CAM shortcut test.
+separates leakage from test-set composition, reports leakage across thresholds, calibrates the
+grouping against hand-labeled pairs, and adds hard-negative false alarms, label-noise estimates and a
+shortcut test by intervention.
 
 ## 7. Reproducing the results
 
@@ -300,20 +356,23 @@ starting with `PublicDataset` remain under their original licenses.
 | Labels and cleaning | `python convert_labels.py` | `metadata/labels.csv` |
 | | `python clean_data.py` | `metadata/clean.csv` |
 | Grouping and splits | `python embed_images.py` | `data/processed/embeddings_resnet50.npz` |
+| | `python calibrate_pairs.py --import ../metadata/review/calibration_marks_2026-12-14.csv` then `python grouping_rules.py` | `metadata/review/calibration_verdicts.csv`, `outputs/tables/grouping_rules.csv` |
 | | `python group_images.py` | `metadata/phash.csv`, `metadata/groups.csv` |
 | | `python make_splits.py` | `metadata/manifest.csv` (all four splits) |
 | Exploration | `python eda.py` | `outputs/figures/fig_*.png`, `outputs/tables/eda_*.csv` |
 | Baseline | `python baseline_hsv_rf.py` | `outputs/preds/hsv_rf/` |
 | CNNs | `python cache_images.py --short-side 256` | resized images in `data/processed/` |
-| | `python train_mnv3.py --arch small --split split_grouped` | `outputs/preds/mnv3_small/` (repeat for `large` and each split) |
+| | `python train_mnv3.py --arch small --split split_grouped --seed 42` | `outputs/preds/mnv3_small/seed42/` (repeat for `large`, each split and seeds 43, 44) |
 | | `python cache_images.py --short-side 432` then `python train_mnv3.py --arch large --split split_grouped --size 384 --cache 432` | `outputs/preds/mnv3_large_384/` |
-| Hard negatives | `python hard_negative_review.py --import ../metadata/review/hard_negative_marks_2026-12-04.csv ../metadata/review/hard_negative_marks_round2_2026-12-07.csv --label-error-means-none` | `metadata/hard_negatives.csv` |
+| Hard negatives | `python hard_negative_review.py --import ../metadata/review/hard_negative_marks_2026-12-04.csv ../metadata/review/hard_negative_marks_round2_2026-12-07.csv ../metadata/review/hard_negatives_v2_author_2026-12-16.csv --label-error-means-none` | `metadata/hard_negatives.csv` (add `--split split_grouped_v1 --out hard_negatives_v1.csv` for v1) |
 | Evaluation | `python evaluate.py` | `outputs/tables/results_*.csv`, figures |
 | Error analysis | `python error_analysis.py` | `outputs/tables/errors_*.csv` |
 | | `python label_check.py --import ../metadata/review/label_check_final_2026-12-07.csv` | `metadata/label_check.csv` |
 | | `python gradcam.py` | `outputs/tables/gradcam_*.csv`, figure |
+| | `python label_noise.py --import ../metadata/review/label_noise_author_2026-12-21.csv` | `metadata/label_noise.csv`, `outputs/tables/label_noise.csv` |
+| | `python shortcut_test.py` | `outputs/tables/shortcut_test.csv`, figure |
 
-The two hand reviews are stored as exported CSVs in `metadata/review/`, so the commands above reproduce
+All hand reviews are stored as exported CSVs in `metadata/review/`, so the commands above reproduce
 the results without repeating them. To redo a review, `hard_negative_review.py` (with `--round2` for the
 second round) and `label_check.py --draft` build local review pages in `data/processed/`.
 
@@ -322,7 +381,7 @@ tables without needing the images: class counts, that no group crosses subsets i
 split, that every prediction file covers its subset, that the result tables match the predictions and
 that the README quotes them. GitHub Actions runs the tests on every push.
 
-Every step except CNN training is deterministic and was re-run from scratch to identical outputs. The
+CNN training uses deterministic GPU settings and a fixed seed; the other steps are deterministic as well. The
 trained models' predictions are in `outputs/preds/`; the weights are kept locally in `outputs/models/`.
 
 ## 8. Repository layout
