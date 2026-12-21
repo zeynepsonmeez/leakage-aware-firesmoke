@@ -313,6 +313,7 @@ points to incomplete boxes rather than a shortcut, but this was checked on examp
 - Error analysis and Grad-CAM were done on the v1 split with one seed.
 - Grad-CAM maps are 7 x 7 at 224 x 224 and coarse for small flames.
 - Each hand review (calibration pairs, hard negatives, label noise) was done by one person.
+- Without the JPEG quality-95 re-encoding used for the training cache, predictions change on 1.6% of v2 test images (max probability difference 0.60), showing the model is not fully invariant to compression differences.
 
 ### Use of AI tools
 
@@ -375,6 +376,23 @@ starting with `PublicDataset` remain under their original licenses.
 All hand reviews are stored as exported CSVs in `metadata/review/`, so the commands above reproduce
 the results without repeating them. To redo a review, `hard_negative_review.py` (with `--round2` for the
 second round) and `label_check.py --draft` build local review pages in `data/processed/`.
+
+**Inference.** Run `predict.py` from `src/` on a single image or a folder (default checkpoint:
+`outputs/models/mnv3_large_split_grouped_seed42.pt`). Preprocessing matches training: short-side resize
+via `cache_images.resize_short_side`, in-memory JPEG quality-95 re-encoding matching `cache_images.py`
+(disable with `--no-jpeg`), uncropped square resize, and ImageNet normalization (`MEAN`, `STD` in
+`train_mnv3.py`).
+
+```bash
+cd src
+python predict.py ../data/raw/test/images/AoF06723.jpg
+python predict.py path/to/folder --save-dir ../data/processed/pred_vis
+```
+
+Model checkpoints (`*.pt`) are not tracked in git. To run `predict.py`, download the released
+checkpoint from this repository's GitHub Releases page into `outputs/models/`, or retrain it with
+`train_mnv3.py`. Without weights or raw images, all result tables and charts can still be reproduced
+from the tracked probabilities under `outputs/preds/` (`cd src && python evaluate.py`).
 
 **Tests.** `pytest` (packages in `requirements-ci.txt`) checks the tracked metadata, predictions and
 tables without needing the images: class counts, that no group crosses subsets in the group-aware

@@ -13,6 +13,17 @@ from tqdm import tqdm
 
 from common import META_DIR, PROCESSED_DIR, RAW_DIR, imread
 
+JPEG_QUALITY = 95
+
+
+def resize_short_side(img, short_side):
+    """Resize a BGR image so its short side equals short_side (aspect ratio kept)."""
+    h, w = img.shape[:2]
+    s = short_side / min(h, w)
+    # INTER_AREA for shrinking; a few small WEB images are enlarged with INTER_CUBIC
+    interp = cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC
+    return cv2.resize(img, (round(w * s), round(h * s)), interpolation=interp)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -27,14 +38,9 @@ def main():
         out = out_root / f
         if out.exists():
             return
-        img = imread(RAW_DIR / f)
-        h, w = img.shape[:2]
-        s = args.short_side / min(h, w)
-        # INTER_AREA for shrinking; a few small WEB images are enlarged with INTER_CUBIC
-        interp = cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC
-        img = cv2.resize(img, (round(w * s), round(h * s)), interpolation=interp)
+        img = resize_short_side(imread(RAW_DIR / f), args.short_side)
         out.parent.mkdir(parents=True, exist_ok=True)
-        cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 95])[1].tofile(str(out))
+        cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, JPEG_QUALITY])[1].tofile(str(out))
 
     with ThreadPoolExecutor(args.workers) as pool:
         list(tqdm(pool.map(resize, files), total=len(files), desc=f"short side {args.short_side}"))

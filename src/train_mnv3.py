@@ -66,9 +66,9 @@ def transforms(size, train):
     return v2.Compose(steps)
 
 
-def build_model(arch):
+def build_model(arch, pretrained=True):
     fn, weights = ARCHS[arch]
-    model = fn(weights=weights)
+    model = fn(weights=weights if pretrained else None)
     head = model.classifier[3]
     model.classifier[3] = nn.Linear(head.in_features, 3)
     return model
