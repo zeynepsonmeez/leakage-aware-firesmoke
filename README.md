@@ -54,7 +54,9 @@ training and test sets. This project asks:
 ## 2. Dataset
 
 [D-Fire](https://github.com/gaia-solutions-on-demand/DFireDataset) (de Venâncio et al., 2022) has
-21,527 images with YOLO bounding boxes for fire and smoke, released under CC0 1.0.
+21,527 images with YOLO bounding boxes for fire and smoke, released under CC0 1.0. For the full data
+inventory — download details, split counts, cleaning audit, near-duplicate group statistics, and
+ethics/sharing notes — see [DATA.md](DATA.md).
 
 | Source (file prefix) | Images | Normal | Smoke | Fire |
 |---|---|---|---|---|
@@ -449,6 +451,7 @@ trained models' predictions are in `outputs/preds/`; the weights are kept locall
 ## 8. Repository layout
 
 ```
+DATA.md                dataset inventory, provenance, splits, cleaning audit and ethics
 src/                   pipeline scripts (common.py and metrics.py are shared helpers)
 metadata/              labels, groups, manifest.csv (splits), hard negatives, label check
 metadata/review/       raw exports of the hand reviews
