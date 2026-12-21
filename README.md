@@ -412,7 +412,7 @@ label-noise verdicts were used only to report agreement.
 
 Ruangsang and Pramkeaw (2026) measured the same leakage in D-Fire for object detection: with pHash at
 Hamming distance <= 5, 46.0% of the official test images have a near-duplicate in training (this
-project: 45.6% across all official test images, 43.5% on non-dark images at distance <= 4), and YOLOv8 mAP@0.5 is about 2.9 points lower on clean test images.
+project: 45.6% across all official test images, 43.5% on non-dark images at distance <= 4), and YOLOv8 mAP@0.5 is 2.8 points lower on clean test images.
 They divided the official test set into clean and duplicate images without re-splitting or retraining.
 This project studies image classification, re-splits by near-duplicate groups and retrains every model,
 separates leakage from test-set composition, reports leakage across thresholds, calibrates the
