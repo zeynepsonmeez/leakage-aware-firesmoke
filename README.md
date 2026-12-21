@@ -316,6 +316,36 @@ points to incomplete boxes rather than a shortcut, but this was checked on examp
 
 ![Shortcut test](outputs/figures/fig_shortcut_test.png)
 
+### 4.9 Five failure cases
+
+One error of MobileNetV3-Large on the v2 test set (seed 42) was drawn at random (`seed 42`, at most
+one image per near-duplicate group) from each of five distinct error types (`src/failure_cases.py`,
+`outputs/tables/failure_cases_v2.csv`). The annotated figure with YOLO boxes is kept locally at
+`outputs/presentation/failure_cases_v2.png` because it includes `WEB` images (the `AoF` +
+`PublicDataset` subset has no night errors in the v2 test set).
+
+1. **Fog mistaken for smoke (`AoF00000.jpg`, normal -> smoke, `p_smoke = 1.000`).** This normal AoF
+   frame shows a hillside seen through hazy air, with blurred water droplets/smudges on the
+   lens/window at left and upper right. With no bounding boxes in the ground truth, the diffuse
+   grey-white patches visually resemble faint smoke plumes, causing a confident false alarm.
+2. **Small fire (`WEB08754.jpg`, fire -> smoke, `p_smoke = 0.981`, `p_fire = 0.017`).** A large smoke
+   plume covers roughly a quarter of the image, while the only labeled flame box shrinks to 5.6 px on
+   its short side once resized to 224 x 224. Because the flame virtually disappears at classification
+   resolution, the model predicts smoke — still raising an alarm, but missing the fire label.
+3. **Fire/smoke confusion (`WEB08010.jpg`, smoke -> fire, `p_fire = 1.000`).** The labeled smoke haze
+   occupies the upper portion of the frame, while two fire trucks in the lower foreground cast bright
+   orange-red light across their reflective markings and the dry grass. No open flame is visible, yet
+   the intense orange-red illumination makes the model predict fire with certainty.
+4. **Night error (`WEB07867.jpg`, smoke -> fire, `p_fire = 0.915`).** In this dark night frame (mean
+   gray 37.0), only a smoke box is annotated over the rising plume, so the image receives the label
+   smoke. However, a bright orange fire glow is clearly visible at the base of the plume inside the
+   bottom of the box without a fire annotation; the model responds to that glow and predicts fire.
+5. **Suspected label error (`WEB06057.jpg`, fire -> smoke, `p_smoke = 1.000`).** Two large bounding
+   boxes drawn over thick black smoke rising from a high-rise building are mistakenly tagged as YOLO
+   class 1 (`fire`) instead of class 0 (`smoke`), with no visible flames inside either box. The
+   model's confident smoke prediction is correct; this error was confirmed as a label error in
+   `metadata/label_check.csv`.
+
 ## 5. Limitations
 
 - pHash is unreliable for very dark images; leakage among night images may be underestimated.
