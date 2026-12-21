@@ -219,6 +219,11 @@ Smoke has the lowest precision for every model: smoke is the class that absorbs 
 sides (fog and haze called smoke, distant fires called smoke). The confusion matrices of seed 42, with
 the v2 split as the "Group-aware split" panel, are in `outputs/figures/fig_confusion_*.png`.
 
+Macro PR-AUC (one-vs-rest average precision, mean of 3 seeds ± SD) on the v2 test set
+(`results_pr_auc.csv`, which also holds all splits and per-class values): HSV + RF `0.745 ± 0.005`,
+MobileNetV3-Small `0.935 ± 0.003`, MobileNetV3-Large `0.953 ± 0.003`, Large 384 `0.961 ± 0.004`.
+As with F1, smoke is the lowest-AP class for every model (`0.625` to `0.933`).
+
 ### 4.3 Leakage versus test-set composition
 
 The group-aware test set differs from the others in composition, so its lower scores could partly come
@@ -262,6 +267,21 @@ and sunsets, but fog and haze remain their main false-alarm source. The fog cate
 intervals are wide (Large: 1.7-18.2%).
 
 ![False alarms](outputs/figures/fig_false_alarms.png)
+
+Two operating points are reported: the table above sets a threshold on `1 - p(normal)` for 90%
+validation recall on fire+smoke combined (`results_false_alarms.csv`), whereas the table below sets
+a threshold on `p(fire)` for 90% validation recall on fire images alone
+(`results_false_alarms_fire90.csv`):
+
+| Normal images (at 90% val fire recall) | HSV + RF | MobileNetV3-Small | MobileNetV3-Large | Large 384 |
+|---|---|---|---|---|
+| All normals (748) | 24.3% | 4.2% | 3.2% | 1.6% |
+| Clouds only (193) | 11.7% | 2.3% | 0.9% | 0.0% |
+| Fog / haze only (66) | 45.5% | 10.6% | 15.7% | 7.6% |
+| Sunsets only (42) | 53.2% | 2.4% | 2.4% | 2.4% |
+| Two or more kinds (63) | 66.1% | 9.0% | 3.2% | 1.1% |
+| None of these (384) | 16.9% | 3.6% | 2.3% | 1.4% |
+| Test fire recall (697) | 87.0% | 89.4% | 89.1% | 90.1% |
 
 ### 4.6 Errors and label noise
 
@@ -331,31 +351,41 @@ points to incomplete boxes rather than a shortcut, but this was checked on examp
 
 One error of MobileNetV3-Large on the v2 test set (seed 42) was drawn at random (`seed 42`, at most
 one image per near-duplicate group) from each of five distinct error types (`src/failure_cases.py`,
-`outputs/tables/failure_cases_v2.csv`). The annotated figure with YOLO boxes is kept locally at
-`outputs/presentation/failure_cases_v2.png` because it includes `WEB` images (the `AoF` +
+`outputs/tables/failure_cases_v2.csv`). The annotated figure with YOLO boxes and the matching
+Grad-CAM overlays are kept locally at `outputs/presentation/failure_cases_v2.png` and
+`outputs/presentation/failure_cases_v2_gradcam.png` because they include `WEB` images (the `AoF` +
 `PublicDataset` subset has no night errors in the v2 test set).
 
 1. **Fog mistaken for smoke (`AoF00000.jpg`, normal -> smoke, `p_smoke = 1.000`).** This normal AoF
    frame shows a hillside seen through hazy air, with blurred water droplets/smudges on the
    lens/window at left and upper right. With no bounding boxes in the ground truth, the diffuse
-   grey-white patches visually resemble faint smoke plumes, causing a confident false alarm.
+   grey-white patches visually resemble faint smoke plumes, causing a confident false alarm. Grad-CAM
+   places peak attention directly on the blurred droplet patch at the left and secondary attention on
+   the upper-right smudge.
 2. **Small fire (`WEB08754.jpg`, fire -> smoke, `p_smoke = 0.981`, `p_fire = 0.017`).** A large smoke
    plume covers roughly a quarter of the image, while the only labeled flame box shrinks to 5.6 px on
    its short side once resized to 224 x 224. Because the flame virtually disappears at classification
    resolution, the model predicts smoke — still raising an alarm, but missing the fire label.
+   Grad-CAM focuses entirely on the large smoke plume inside the green box and ignores the tiny
+   flame box at its lower-right edge.
 3. **Fire/smoke confusion (`WEB08010.jpg`, smoke -> fire, `p_fire = 1.000`).** The labeled smoke haze
    occupies the upper portion of the frame, while two fire trucks in the lower foreground cast bright
    orange-red light across their reflective markings and the dry grass. No open flame is visible, yet
-   the intense orange-red illumination makes the model predict fire with certainty.
+   the intense orange-red illumination makes the model predict fire with certainty. Grad-CAM
+   concentrates on the glowing fire-truck lights in the lower foreground rather than on the smoke
+   plume above.
 4. **Night error (`WEB07867.jpg`, smoke -> fire, `p_fire = 0.915`).** In this dark night frame (mean
    gray 37.0), only a smoke box is annotated over the rising plume, so the image receives the label
    smoke. However, a bright orange fire glow is clearly visible at the base of the plume inside the
    bottom of the box without a fire annotation; the model responds to that glow and predicts fire.
+   Grad-CAM peaks sharply on that unannotated orange glow at the base of the plume rather than on
+   the dark background.
 5. **Suspected label error (`WEB06057.jpg`, fire -> smoke, `p_smoke = 1.000`).** Two large bounding
    boxes drawn over thick black smoke rising from a high-rise building are mistakenly tagged as YOLO
    class 1 (`fire`) instead of class 0 (`smoke`), with no visible flames inside either box. The
    model's confident smoke prediction is correct; this error was confirmed as a label error in
-   `metadata/label_check.csv`.
+   `metadata/label_check.csv`. Grad-CAM sits directly on the dense black smoke column in the left
+   mislabeled box, with secondary attention on the smoke column at right.
 
 ## 5. Limitations
 

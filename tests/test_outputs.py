@@ -80,6 +80,23 @@ def test_leakage_table_shows_the_grouped_split_is_cleanest(root):
     assert non_dark["split_grouped"] < 0.05 < non_dark["split_official"]
 
 
+def test_pr_auc_table_matches_main_models_and_bounds(root):
+    main = pd.read_csv(root / "outputs" / "tables" / "results_main.csv")
+    pr = pd.read_csv(root / "outputs" / "tables" / "results_pr_auc.csv")
+    assert set(zip(pr["model"], pr["split"])) == set(zip(main["model"], main["split"]))
+    for col in ("ap_normal", "ap_smoke", "ap_fire", "macro_pr_auc"):
+        assert (pr[col] >= 0).all() and (pr[col] <= 1).all(), col
+    mean_ap = pr[["ap_normal", "ap_smoke", "ap_fire"]].mean(axis=1)
+    assert np.allclose(mean_ap, pr["macro_pr_auc"], atol=1e-3)
+
+
+def test_false_alarms_fire90_table_is_valid(root):
+    fa90 = pd.read_csv(root / "outputs" / "tables" / "results_false_alarms_fire90.csv")
+    assert len(fa90) > 0 and not fa90.isna().any().any()
+    for col in ("val_fire_recall", "alarm_rate", "ci_lo", "ci_hi"):
+        assert (fa90[col] >= 0).all() and (fa90[col] <= 1).all(), col
+
+
 def test_tables_have_no_missing_core_values(root):
     for name in ("results_main.csv", "results_paired.csv", "results_false_alarms.csv"):
         table = pd.read_csv(root / "outputs" / "tables" / name)

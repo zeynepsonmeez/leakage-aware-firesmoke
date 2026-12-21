@@ -6,6 +6,7 @@ near-duplicate groups (metadata/manifest.csv, group_id) in which each resample s
 
   results_main.csv           macro F1 per seed, mean, SD and CI; per-class recall (seed mean)
   results_per_class.csv      precision, recall and F1 per class plus macro averages (seed mean and SD)
+  results_pr_auc.csv         one-vs-rest PR-AUC (average precision) per class and macro (seed mean and SD)
   results_paired.csv         paired differences between models on the group-aware test set
   results_leaked_clean.csv   official/random-split models on test images with / without a training
                              near-duplicate under the calibrated rule (group_images.PURGE_RULE), for all
@@ -14,6 +15,7 @@ near-duplicate groups (metadata/manifest.csv, group_id) in which each resample s
   results_false_alarms.csv   alarm rate on normal test images by hard-negative category (mutually
                              exclusive), dark normals and other normals; the threshold is set per seed on
                              validation for 90% fire/smoke recall and the achieved val/test recall is reported
+  results_false_alarms_fire90.csv  same subsets using a p(fire) threshold set on validation for 90% fire recall
 
 and the matching figures in outputs/figures/.
 """
@@ -26,6 +28,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker
 import numpy as np
 import pandas as pd
+from sklearn.metrics import average_precision_score
 
 from common import CLASS_NAMES, META_DIR, ROOT
 from metrics import INK, INK_2, PROB_COLS, plot_confusions
@@ -158,6 +161,36 @@ def per_class_results():
     return pd.DataFrame(rows)
 
 
+def pr_auc_results():
+    """One-vs-rest PR-AUC (average precision) per class and macro: seed mean and SD."""
+    rows = []
+    for model in MODELS:
+        for split in SPLITS:
+            rs = runs(model, split)
+            if not rs:
+                continue
+            y = next(iter(rs.values()))["label"].to_numpy()
+            per_seed = {k: [] for k in sorted(CLASS_NAMES)}
+            macro_vals = []
+            for p in rs.values():
+                probs = p[PROB_COLS].to_numpy()
+                aps = [average_precision_score((y == k).astype(int), probs[:, k]) for k in sorted(CLASS_NAMES)]
+                for k, ap in zip(sorted(CLASS_NAMES), aps):
+                    per_seed[k].append(ap)
+                macro_vals.append(float(np.mean(aps)))
+            row = {"model": model, "split": split, "n": len(y), "seeds": len(rs)}
+            for k in sorted(CLASS_NAMES):
+                vals = np.array(per_seed[k])
+                name = CLASS_NAMES[k]
+                row[f"ap_{name}"] = round(vals.mean(), 4)
+                row[f"ap_{name}_sd"] = round(vals.std(ddof=1), 4) if len(vals) > 1 else np.nan
+            mv = np.array(macro_vals)
+            row["macro_pr_auc"] = round(mv.mean(), 4)
+            row["macro_pr_auc_sd"] = round(mv.std(ddof=1), 4) if len(mv) > 1 else np.nan
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def paired(model_a, model_b, group_of, n_boot, rng, split="split_grouped"):
     a, b = runs(model_a, split), runs(model_b, split)
     if not a or not b:
@@ -279,6 +312,53 @@ def false_alarms(manifest, group_of, n_boot, rng, target=0.90):
     return pd.DataFrame(rows)
 
 
+def false_alarms_fire90(manifest, group_of, n_boot, rng, target=0.90):
+    """False alarms using a p(fire) threshold set on validation for 90% fire recall."""
+    hard = pd.read_csv(META_DIR / "hard_negatives.csv").set_index("file")
+    dark = manifest.set_index("file")["gray_mean"] < DARK
+    rows = []
+    for model in MODELS:
+        val, test = runs(model, "split_grouped", "val"), runs(model, "split_grouped", "test")
+        if not val or not test:
+            continue
+        first = next(iter(test.values()))
+        files = first["file"]
+        label = first["label"].to_numpy()
+        normal = label == 0
+        cats = hard.reindex(files)[["cloud", "fog", "sunset"]].fillna(0).astype(int).to_numpy()
+        ncat = cats.sum(1)
+        subsets = {
+            "fire positives (label=2)": label == 2,
+            "smoke (label=1)": label == 1,
+            "all normals": normal,
+            "hard negatives (any)": normal & (ncat > 0),
+            "cloud only": normal & (ncat == 1) & (cats[:, 0] == 1),
+            "fog only": normal & (ncat == 1) & (cats[:, 1] == 1),
+            "sunset only": normal & (ncat == 1) & (cats[:, 2] == 1),
+            "2+ kinds": normal & (ncat > 1),
+            "other normals": normal & (ncat == 0),
+            "dark normals": normal & files.map(dark).to_numpy(),
+        }
+        alarms, val_fire_recall = [], []
+        for seed in test:
+            v, t = val[seed], test[seed]
+            score_v = v.loc[v["label"] == 2, "p_fire"].to_numpy()
+            thr = np.quantile(score_v, 1 - target)
+            val_fire_recall.append((score_v >= thr).mean())
+            alarms.append(t["p_fire"].to_numpy() >= thr)
+        groups = files.map(group_of).to_numpy()
+        for name, mask in subsets.items():
+            if not mask.any():
+                continue
+            rate = lambda _y, a: a.mean()
+            lo, hi = seed_bootstrap_ci(np.zeros(mask.sum(), int), [a[mask] for a in alarms], groups[mask], rate, n_boot, rng)
+            rows.append({"model": model, "subset": name, "n": int(mask.sum()), "seeds": len(test),
+                         "val_fire_recall": round(np.mean(val_fire_recall), 4),
+                         "alarm_rate": round(np.mean([a[mask].mean() for a in alarms]), 4),
+                         "ci_lo": round(lo, 4), "ci_hi": round(hi, 4)})
+    return pd.DataFrame(rows)
+
+
 def plot_main(res):
     models = [m for m in MODELS if m in set(res["model"])]
     splits = [s for s in SPLITS if s in set(res["split"])]
@@ -396,11 +476,26 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--per-class-only", action="store_true",
                         help="write only results_per_class.csv (no bootstrap, other tables untouched)")
+    parser.add_argument("--extra-tables-only", action="store_true",
+                        help="write only results_pr_auc.csv and results_false_alarms_fire90.csv")
     args = parser.parse_args()
     tables = ROOT / "outputs" / "tables"
     (ROOT / "outputs" / "figures").mkdir(parents=True, exist_ok=True)
 
     pd.set_option("display.width", 220)
+    rng = lambda k: np.random.default_rng(args.seed + k)   # one generator per table keeps each table reproducible
+
+    if args.extra_tables_only:
+        manifest = pd.read_csv(META_DIR / "manifest.csv").merge(pd.read_csv(META_DIR / "phash.csv")[["file", "gray_mean"]], on="file")
+        group_of = manifest.set_index("file")["group_id"]
+        pr = pr_auc_results()
+        pr.to_csv(tables / "results_pr_auc.csv", index=False)
+        print("PR-AUC (average precision, one-vs-rest, test, seed mean):\n" + pr.to_string(index=False))
+        fa90 = false_alarms_fire90(manifest, group_of, args.n_boot, rng(4))
+        fa90.to_csv(tables / "results_false_alarms_fire90.csv", index=False)
+        print("\nFalse alarms at 90% validation fire recall (v2 test):\n" + fa90.to_string(index=False))
+        return
+
     pc = per_class_results()
     pc.to_csv(tables / "results_per_class.csv", index=False)
     print("Per-class precision / recall / F1 (test, seed mean):\n" + pc.to_string(index=False))
@@ -409,7 +504,10 @@ def main():
 
     manifest = pd.read_csv(META_DIR / "manifest.csv").merge(pd.read_csv(META_DIR / "phash.csv")[["file", "gray_mean"]], on="file")
     group_of = manifest.set_index("file")["group_id"]
-    rng = lambda k: np.random.default_rng(args.seed + k)   # one generator per table keeps each table reproducible
+
+    pr = pr_auc_results()
+    pr.to_csv(tables / "results_pr_auc.csv", index=False)
+    print("\nPR-AUC (average precision, one-vs-rest, test, seed mean):\n" + pr.to_string(index=False))
 
     res = main_results(group_of, args.n_boot, rng(0))
     res.to_csv(tables / "results_main.csv", index=False)
@@ -428,6 +526,9 @@ def main():
     fa = false_alarms(manifest, group_of, args.n_boot, rng(3))
     fa.to_csv(tables / "results_false_alarms.csv", index=False)
     print("\nFalse alarms (group-aware v2 test):\n" + fa.to_string(index=False))
+    fa90 = false_alarms_fire90(manifest, group_of, args.n_boot, rng(4))
+    fa90.to_csv(tables / "results_false_alarms_fire90.csv", index=False)
+    print("\nFalse alarms at 90% validation fire recall (v2 test):\n" + fa90.to_string(index=False))
 
     print("\nFigures:")
     plot_main(res)

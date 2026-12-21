@@ -160,9 +160,85 @@ def render_figure(selected, seed, out_path):
     print(f"Saved {out_path.relative_to(ROOT)}")
 
 
+def render_gradcam_figure(selected, out_path):
+    """Render side-by-side original+boxes and Grad-CAM overlays for the 5 failure cases."""
+    import torch
+    from pytorch_grad_cam import GradCAM
+
+    from common import PROCESSED_DIR
+    from gradcam import SIZE, boxes, load_image, run_cam
+    from train_mnv3 import build_model
+
+    ckpt = ROOT / "outputs" / "models" / "mnv3_large_split_grouped_seed42.pt"
+    if not ckpt.exists() or not (PROCESSED_DIR / "short256").exists():
+        print("Skipping Grad-CAM figure: checkpoint or short256 cache not found.")
+        return
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model = build_model("large", pretrained=False).to(device)
+    model.load_state_dict(torch.load(ckpt, map_location=device, weights_only=True))
+    model.eval()
+    cam = GradCAM(model=model, target_layers=[model.features[-1]])
+
+    name_to_id = {v: k for k, v in CLASS_NAMES.items()}
+    files = [r["file"] for r in selected]
+    pred_ids = [name_to_id[r["pred_label"]] for r in selected]
+    maps = run_cam(cam, files, pred_ids, device)
+
+    fig, axes = plt.subplots(2, 3, figsize=(11.2, 5.2))
+    flat = axes.ravel()
+    for idx, (rec, m) in enumerate(zip(selected, maps)):
+        img_rgb = load_image(rec["file"]).permute(1, 2, 0).numpy()
+        img_bgr = cv2.resize(cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR), (SIZE, SIZE),
+                             interpolation=cv2.INTER_AREA)
+        heat = cv2.applyColorMap((m * 255).astype(np.uint8), cv2.COLORMAP_JET)
+        over = cv2.addWeighted(img_bgr, 0.55, heat, 0.45, 0)
+        for cls_id, x, y, w, h in boxes(rec["file"]):
+            color = BOX_STYLES.get(cls_id, ((255, 255, 255), "box"))[0]
+            x0, y0 = int((x - w / 2) * SIZE), int((y - h / 2) * SIZE)
+            x1, y1 = int((x + w / 2) * SIZE), int((y + h / 2) * SIZE)
+            for canvas in (img_bgr, over):
+                cv2.rectangle(canvas, (x0, y0), (x1, y1), color, 1)
+        pair = np.hstack([img_bgr, np.full((SIZE, 4, 3), 255, np.uint8), over])
+        ax = flat[idx]
+        ax.imshow(cv2.cvtColor(pair, cv2.COLOR_BGR2RGB))
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_title(
+            f"Case {rec['case_id']}: {Path(rec['file']).stem}\n"
+            f"{rec['true_label']} -> {rec['pred_label']} (target: {rec['pred_label']})",
+            fontsize=8.0, color=ERR_COLOR, pad=4,
+        )
+
+    leg_ax = flat[5]
+    leg_ax.axis("off")
+    leg_ax.set_xlim(0, 1)
+    leg_ax.set_ylim(0, 1)
+    leg_ax.text(0.05, 0.88, "Grad-CAM Legend", fontsize=10, fontweight="bold", color=INK)
+    leg_ax.text(0.05, 0.74, "Left: 224x224 input + YOLO boxes", fontsize=8.2, color=INK_2)
+    leg_ax.text(0.05, 0.64, "Right: Grad-CAM for predicted class", fontsize=8.2, color=INK_2)
+    leg_ax.add_patch(plt.Rectangle((0.05, 0.46), 0.08, 0.07, fill=False, edgecolor="#eb6834", linewidth=2.0))
+    leg_ax.text(0.16, 0.495, "YOLO fire box (class 1)", va="center", fontsize=8.2, color=INK)
+    leg_ax.add_patch(plt.Rectangle((0.05, 0.34), 0.08, 0.07, fill=False, edgecolor="#1baf7a", linewidth=2.0))
+    leg_ax.text(0.16, 0.375, "YOLO smoke box (class 0)", va="center", fontsize=8.2, color=INK)
+    leg_ax.text(0.05, 0.21, "Model: MobileNetV3-Large (v2, seed 42)\nLayer: features[-1] (7x7 map, coarse)",
+                va="top", fontsize=7.8, color=INK_2, linespacing=1.45)
+
+    fig.suptitle("Grad-CAM on Five v2 Failure Cases (MobileNetV3-Large, seed 42)",
+                 x=0.5, y=0.985, fontsize=11.0, fontweight="bold", color=INK)
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.94), h_pad=1.6, w_pad=1.0)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=200)
+    plt.close(fig)
+    print(f"Saved {out_path.relative_to(ROOT)}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--no-gradcam", action="store_true", help="skip Grad-CAM overlay generation")
     args = parser.parse_args()
 
     manifest = pd.read_csv(META_DIR / "manifest.csv")[["file", "source", "group_id", "label_box_side"]]
@@ -236,6 +312,8 @@ def main():
               f"gray={r['gray_mean']}, box={r['box_px_224']})")
 
     render_figure(selected, args.seed, ROOT / "outputs" / "presentation" / "failure_cases_v2.png")
+    if not args.no_gradcam:
+        render_gradcam_figure(selected, ROOT / "outputs" / "presentation" / "failure_cases_v2_gradcam.png")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,41 @@
+model,subset,n,seeds,val_fire_recall,alarm_rate,ci_lo,ci_hi
+hsv_rf,fire positives (label=2),697,3,0.9001,0.8699,0.8024,0.9163
+hsv_rf,smoke (label=1),678,3,0.9001,0.2158,0.1757,0.2605
+hsv_rf,all normals,748,3,0.9001,0.2429,0.1798,0.3189
+hsv_rf,hard negatives (any),364,3,0.9001,0.3205,0.2167,0.4542
+hsv_rf,cloud only,193,3,0.9001,0.1174,0.0709,0.1787
+hsv_rf,fog only,66,3,0.9001,0.4545,0.0172,0.83
+hsv_rf,sunset only,42,3,0.9001,0.5317,0.3968,0.6905
+hsv_rf,2+ kinds,63,3,0.9001,0.6614,0.545,0.7656
+hsv_rf,other normals,384,3,0.9001,0.1693,0.1186,0.2335
+hsv_rf,dark normals,33,3,0.9001,0.2424,0.1111,0.404
+mnv3_small,fire positives (label=2),697,3,0.9001,0.8943,0.8358,0.9359
+mnv3_small,smoke (label=1),678,3,0.9001,0.1303,0.1043,0.162
+mnv3_small,all normals,748,3,0.9001,0.0423,0.0285,0.0567
+mnv3_small,hard negatives (any),364,3,0.9001,0.0495,0.0279,0.0716
+mnv3_small,cloud only,193,3,0.9001,0.0225,0.0086,0.0406
+mnv3_small,fog only,66,3,0.9001,0.1061,0.0172,0.2121
+mnv3_small,sunset only,42,3,0.9001,0.0238,0.0,0.0478
+mnv3_small,2+ kinds,63,3,0.9001,0.0899,0.0333,0.1559
+mnv3_small,other normals,384,3,0.9001,0.0356,0.0202,0.0524
+mnv3_small,dark normals,33,3,0.9001,0.1111,0.0301,0.2121
+mnv3_large,fire positives (label=2),697,3,0.9001,0.891,0.8434,0.9274
+mnv3_large,smoke (label=1),678,3,0.9001,0.0767,0.0588,0.0961
+mnv3_large,all normals,748,3,0.9001,0.0316,0.0162,0.0568
+mnv3_large,hard negatives (any),364,3,0.9001,0.0412,0.0127,0.0838
+mnv3_large,cloud only,193,3,0.9001,0.0086,0.0015,0.0202
+mnv3_large,fog only,66,3,0.9001,0.1566,0.0152,0.2667
+mnv3_large,sunset only,42,3,0.9001,0.0238,0.0,0.0478
+mnv3_large,2+ kinds,63,3,0.9001,0.0317,0.0051,0.0688
+mnv3_large,other normals,384,3,0.9001,0.0226,0.0123,0.0363
+mnv3_large,dark normals,33,3,0.9001,0.0808,0.0202,0.1515
+mnv3_large_384,fire positives (label=2),697,3,0.9001,0.901,0.8646,0.9322
+mnv3_large_384,smoke (label=1),678,3,0.9001,0.0585,0.0418,0.0784
+mnv3_large_384,all normals,748,3,0.9001,0.016,0.0055,0.0303
+mnv3_large_384,hard negatives (any),364,3,0.9001,0.0183,0.0021,0.0466
+mnv3_large_384,cloud only,193,3,0.9001,0.0,0.0,0.0
+mnv3_large_384,fog only,66,3,0.9001,0.0758,0.0,0.15
+mnv3_large_384,sunset only,42,3,0.9001,0.0238,0.0,0.0556
+mnv3_large_384,2+ kinds,63,3,0.9001,0.0106,0.0,0.0273
+mnv3_large_384,other normals,384,3,0.9001,0.0139,0.0045,0.0246
+mnv3_large_384,dark normals,33,3,0.9001,0.0505,0.0,0.1212
