@@ -30,10 +30,19 @@ a classical baseline (HSV color histogram + Random Forest) and lightweight CNNs 
 ## Contents
 
 1. [Problem](#1-problem)
-2. [Dataset](#2-dataset)
+2. [Dataset](#2-dataset) ([full inventory](DATA.md))
 3. [Method](#3-method)
 4. [Results](#4-results)
-5. [Limitations](#5-limitations)
+   - [4.1 Leakage](#41-leakage)
+   - [4.2 Main results](#42-main-results)
+   - [4.3 Leakage versus test-set composition](#43-leakage-versus-test-set-composition)
+   - [4.4 Small objects](#44-small-objects)
+   - [4.5 False alarms on hard negatives](#45-false-alarms-on-hard-negatives)
+   - [4.6 Errors and label noise](#46-errors-and-label-noise)
+   - [4.7 Where the model looks](#47-where-the-model-looks)
+   - [4.8 Intervention test for a "dark means fire" shortcut](#48-intervention-test-for-a-dark-means-fire-shortcut)
+   - [4.9 Five failure cases](#49-five-failure-cases)
+5. [Limitations](#5-limitations) ([Use of AI tools](#use-of-ai-tools))
 6. [Relation to prior work](#6-relation-to-prior-work)
 7. [Reproducing the results](#7-reproducing-the-results)
 8. [Repository layout](#8-repository-layout)
@@ -62,7 +71,7 @@ ethics/sharing notes — see [DATA.md](DATA.md).
 |---|---|---|---|---|
 | `WEB` (internet) | 11,807 | 39% | 25% | 36% |
 | `AoF` (the authors' surveillance cameras) | 8,384 | 60% | 24% | 16% |
-| `PublicDataset` (HPWREN, FESB, FireNet) | 1,336 | 11% | 67% | 22% |
+| `PublicDataset` (HPWREN, FESB, FireNet) | 1,336 | 12% | 67% | 20% |
 | **Total** | **21,527** | 9,838 | 5,867 | 5,822 |
 
 **Image-level labels.** An image with at least one fire box is `fire`, an image with only smoke boxes is
@@ -131,7 +140,7 @@ results are seed means. On the v1 split the CNNs were trained with seed 42 only.
 
 ### 3.4 Evaluation
 
-- **Metric:** macro F1 on the test set (argmax decision), plus per-class recall.
+- **Metric:** macro F1 on the test set (argmax decision), plus per-class precision, recall and F1.
 - **Confidence intervals:** 95% bootstrap over near-duplicate groups (images of one group are resampled
   together) of the seed-mean score, and paired bootstrap for differences between models on the same
   test images.
@@ -356,7 +365,7 @@ one image per near-duplicate group) from each of five distinct error types (`src
 - Hard negatives were marked by one reviewer, with AI drafts for most of the v2 images.
 - D-Fire labels were not corrected: about 2.5% of all labels and one in six confident model errors are
   wrong, and some flames have no box, which weakens the night masking test.
-- Error analysis and Grad-CAM were done on the v1 split with one seed.
+- Full confident-error analysis (`error_analysis.py`) and Grad-CAM were done on the v1 split with one seed; the five failure cases in section 4.9 are from the v2 split (seed 42).
 - Grad-CAM maps are 7 x 7 at 224 x 224 and coarse for small flames.
 - Each hand review (calibration pairs, hard negatives, label noise) was done by one person.
 - Without the JPEG quality-95 re-encoding used for the training cache, predictions change on 1.6% of v2 test images (max probability difference 0.60), showing the model is not fully invariant to compression differences.
@@ -373,7 +382,7 @@ label-noise verdicts were used only to report agreement.
 
 Ruangsang and Pramkeaw (2026) measured the same leakage in D-Fire for object detection: with pHash at
 Hamming distance <= 5, 46.0% of the official test images have a near-duplicate in training (this
-project: 46.7% at distance <= 4), and YOLOv8 mAP@0.5 is about 2.9 points lower on clean test images.
+project: 45.6% across all official test images, 43.5% on non-dark images at distance <= 4), and YOLOv8 mAP@0.5 is about 2.9 points lower on clean test images.
 They divided the official test set into clean and duplicate images without re-splitting or retraining.
 This project studies image classification, re-splits by near-duplicate groups and retrains every model,
 separates leakage from test-set composition, reports leakage across thresholds, calibrates the
@@ -418,6 +427,7 @@ starting with `PublicDataset` remain under their original licenses.
 | | `python gradcam.py` | `outputs/tables/gradcam_*.csv`, figure |
 | | `python label_noise.py --import ../metadata/review/label_noise_author_2026-12-21.csv` | `metadata/label_noise.csv`, `outputs/tables/label_noise.csv` |
 | | `python shortcut_test.py` | `outputs/tables/shortcut_test.csv`, figure |
+| | `python failure_cases.py` | `outputs/tables/failure_cases_v2.csv`, local figure |
 
 All hand reviews are stored as exported CSVs in `metadata/review/`, so the commands above reproduce
 the results without repeating them. To redo a review, `hard_negative_review.py` (with `--round2` for the
@@ -435,10 +445,9 @@ python predict.py ../data/raw/test/images/AoF06723.jpg
 python predict.py path/to/folder --save-dir ../data/processed/pred_vis
 ```
 
-Model checkpoints (`*.pt`) are not tracked in git. To run `predict.py`, download the released
-checkpoint from this repository's GitHub Releases page into `outputs/models/`, or retrain it with
-`train_mnv3.py`. Without weights or raw images, all result tables and charts can still be reproduced
-from the tracked probabilities under `outputs/preds/` (`cd src && python evaluate.py`).
+Model checkpoints (`*.pt`) are not tracked in git; retrain them with `train_mnv3.py` (which writes
+checkpoints to `outputs/models/`). Without weights or raw images, all result tables and charts can
+still be reproduced from the tracked probabilities under `outputs/preds/` (`cd src && python evaluate.py`).
 
 **Tests.** `pytest` (packages in `requirements-ci.txt`) checks the tracked metadata, predictions and
 tables without needing the images: class counts, that no group crosses subsets in the group-aware
@@ -452,7 +461,8 @@ trained models' predictions are in `outputs/preds/`; the weights are kept locall
 
 ```
 DATA.md                dataset inventory, provenance, splits, cleaning audit and ethics
-src/                   pipeline scripts (common.py and metrics.py are shared helpers)
+src/                   pipeline scripts (common.py, metrics.py, predict.py, failure_cases.py, ...)
+tests/                 pytest consistency checks (no GPU, weights or images needed)
 metadata/              labels, groups, manifest.csv (splits), hard negatives, label check
 metadata/review/       raw exports of the hand reviews
 outputs/preds/         validation and test probabilities of every model
