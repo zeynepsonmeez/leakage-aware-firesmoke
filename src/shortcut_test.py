@@ -182,7 +182,7 @@ def plot(res):
     ax = axes[0]
     labels, vals, lo, hi = [], [], [], []
     for light in ("day", "night"):
-        for variant in ("elsewhere", "flames"):
+        for variant in ("elsewhere", "flames_wide"):
             r = res[(res["test"] == f"mask {variant}") & (res["images"] == light)].iloc[0]
             labels.append(f"{light}\nmask {'elsewhere' if variant == 'elsewhere' else 'flames'}\n(n={r['n']})")
             vals.append(r["still_called_fire"]); lo.append(r["ci_lo"]); hi.append(r["ci_hi"])
