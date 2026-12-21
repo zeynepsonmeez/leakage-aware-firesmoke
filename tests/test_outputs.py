@@ -51,6 +51,22 @@ def test_main_results_match_predictions(root):
         assert r.ci_lo <= r.macro_f1 <= r.ci_hi
 
 
+def test_per_class_f1_average_to_the_main_macro_f1(root):
+    main = pd.read_csv(root / "outputs" / "tables" / "results_main.csv").set_index(["model", "split"])
+    pc = pd.read_csv(root / "outputs" / "tables" / "results_per_class.csv")
+    classes = pc[pc["class"] != "macro"]
+    assert set(classes["class"]) == {"normal", "smoke", "fire"}
+    for (model, split), part in classes.groupby(["model", "split"]):
+        assert len(part) == 3, (model, split)
+        assert part["f1"].mean() == pytest.approx(main.loc[(model, split), "macro_f1"], abs=1e-3), (model, split)
+        for _, r in part.iterrows():
+            assert r["recall"] == pytest.approx(main.loc[(model, split), f"recall_{r['class']}"], abs=1e-4), (model, split)
+    macro = pc[pc["class"] == "macro"].set_index(["model", "split"])["f1"]
+    assert len(macro) == len(main)
+    for key, value in macro.items():
+        assert value == pytest.approx(main.loc[key, "macro_f1"], abs=1e-4), key
+
+
 def test_readme_quotes_the_group_aware_results(root):
     readme = (root / "README.md").read_text(encoding="utf-8")
     res = pd.read_csv(root / "outputs" / "tables" / "results_main.csv")

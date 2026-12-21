@@ -5,6 +5,7 @@ is averaged over the available seeds, and every 95% confidence interval comes fr
 near-duplicate groups (metadata/manifest.csv, group_id) in which each resample scores all seeds.
 
   results_main.csv           macro F1 per seed, mean, SD and CI; per-class recall (seed mean)
+  results_per_class.csv      precision, recall and F1 per class plus macro averages (seed mean and SD)
   results_paired.csv         paired differences between models on the group-aware test set
   results_leaked_clean.csv   official/random-split models on test images with / without a training
                              near-duplicate under the calibrated rule (group_images.PURGE_RULE), for all
@@ -120,6 +121,40 @@ def main_results(group_of, n_boot, rng):
             for k in sorted(CLASS_NAMES):
                 row[f"recall_{CLASS_NAMES[k]}"] = round(np.mean([(p[y == k] == k).mean() for p in preds]), 4)
             rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def per_class_scores(y, p):
+    """Precision, recall and F1 per class (CLASS_NAMES order) from the 3 x 3 confusion counts."""
+    cm = np.bincount(y * 3 + p, minlength=9).reshape(3, 3)
+    tp = np.diag(cm).astype(float)
+    precision = np.where(cm.sum(0) > 0, tp / np.maximum(cm.sum(0), 1), 0.0)
+    recall = np.where(cm.sum(1) > 0, tp / np.maximum(cm.sum(1), 1), 0.0)
+    denom = cm.sum(0) + cm.sum(1)
+    f1 = np.where(denom > 0, 2 * tp / np.maximum(denom, 1), 0.0)
+    return precision, recall, f1
+
+
+def per_class_results():
+    """Per-class and macro precision / recall / F1 for every model and split: seed mean and SD."""
+    rows = []
+    for model in MODELS:
+        for split in SPLITS:
+            rs = runs(model, split)
+            if not rs:
+                continue
+            y = next(iter(rs.values()))["label"].to_numpy()
+            scores = np.array([per_class_scores(y, argmax(p)) for p in rs.values()])  # seeds x 3 metrics x 3 classes
+            per_seed = {"precision": scores[:, 0], "recall": scores[:, 1], "f1": scores[:, 2]}
+            for k in [*sorted(CLASS_NAMES), "macro"]:
+                row = {"model": model, "split": split, "seeds": len(rs),
+                       "class": "macro" if k == "macro" else CLASS_NAMES[k],
+                       "support": int((y == k).sum()) if k != "macro" else len(y)}
+                for metric, values in per_seed.items():
+                    v = values[:, k] if k != "macro" else values.mean(1)
+                    row[metric] = round(v.mean(), 4)
+                    row[f"{metric}_sd"] = round(v.std(ddof=1), 4) if len(v) > 1 else np.nan
+                rows.append(row)
     return pd.DataFrame(rows)
 
 
@@ -359,15 +394,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--n-boot", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--per-class-only", action="store_true",
+                        help="write only results_per_class.csv (no bootstrap, other tables untouched)")
     args = parser.parse_args()
     tables = ROOT / "outputs" / "tables"
     (ROOT / "outputs" / "figures").mkdir(parents=True, exist_ok=True)
+
+    pd.set_option("display.width", 220)
+    pc = per_class_results()
+    pc.to_csv(tables / "results_per_class.csv", index=False)
+    print("Per-class precision / recall / F1 (test, seed mean):\n" + pc.to_string(index=False))
+    if args.per_class_only:
+        return
 
     manifest = pd.read_csv(META_DIR / "manifest.csv").merge(pd.read_csv(META_DIR / "phash.csv")[["file", "gray_mean"]], on="file")
     group_of = manifest.set_index("file")["group_id"]
     rng = lambda k: np.random.default_rng(args.seed + k)   # one generator per table keeps each table reproducible
 
-    pd.set_option("display.width", 220)
     res = main_results(group_of, args.n_boot, rng(0))
     res.to_csv(tables / "results_main.csv", index=False)
     print("Main results (test):\n" + res.to_string(index=False))

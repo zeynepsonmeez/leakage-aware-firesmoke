@@ -194,6 +194,20 @@ Paired differences on the v2 test set (`results_paired.csv`):
 Recall per class on the v2 split: the baseline recognizes fire (0.81) better than smoke (0.62) or
 normal (0.62); MobileNetV3-Large reaches 0.87-0.90 on all three classes.
 
+Precision / recall / F1 per class on the v2 test set, mean of 3 seeds (`results_per_class.csv`, which
+also has the standard deviations and the other splits):
+
+| Model | Normal | Smoke | Fire | Macro |
+|---|---|---|---|---|
+| HSV + Random Forest | 0.707 / 0.621 / 0.661 | 0.622 / 0.615 / 0.618 | 0.714 / 0.814 / 0.760 | 0.681 / 0.683 / 0.680 |
+| MobileNetV3-Small | 0.913 / 0.896 / 0.904 | 0.801 / 0.859 / 0.828 | 0.906 / 0.857 / 0.881 | 0.873 / 0.871 / 0.871 |
+| MobileNetV3-Large | 0.942 / 0.901 / 0.921 | 0.818 / 0.897 / 0.855 | 0.916 / 0.871 / 0.893 | 0.892 / 0.890 / 0.890 |
+| MobileNetV3-Large, 384 x 384 | 0.958 / 0.937 / 0.947 | 0.863 / 0.896 / 0.878 | 0.917 / 0.902 / 0.909 | 0.913 / 0.912 / 0.912 |
+
+Smoke has the lowest precision for every model: smoke is the class that absorbs errors from both
+sides (fog and haze called smoke, distant fires called smoke). The confusion matrices of seed 42, with
+the v2 split as the "Group-aware split" panel, are in `outputs/figures/fig_confusion_*.png`.
+
 ### 4.3 Leakage versus test-set composition
 
 The group-aware test set differs from the others in composition, so its lower scores could partly come
