@@ -7,6 +7,7 @@ Figures (PNG + PDF) go to outputs/figures/, summary tables to outputs/tables/.
   fig_hsv_profiles       mean H, S and V histograms per class
   fig_group_sizes        how many images sit in groups of each size
   fig_leakage_curve      share of test images with a near-duplicate in train, per split
+  fig_box_sizes          short side of the largest fire / smoke box at 224 x 224
   fig_examples           example images per class (AoF images only)
 """
 import argparse
@@ -29,10 +30,11 @@ from group_images import hamming
 # Reference categorical palette, slots 1-3 in fixed order; one color per class in every figure.
 CLASS_ORDER = ["normal", "fire", "smoke"]
 CLASS_COLORS = {"normal": "#2a78d6", "fire": "#eb6834", "smoke": "#1baf7a"}
-SPLIT_ORDER = ["split_official", "split_random", "split_grouped"]
+SPLIT_ORDER = ["split_official", "split_random", "split_grouped_v1", "split_grouped"]
 SPLIT_NAMES = {"split_official": "Official D-Fire split", "split_random": "Random split",
-               "split_grouped": "Group-aware split"}
-SPLIT_COLORS = {"split_official": "#2a78d6", "split_random": "#eb6834", "split_grouped": "#1baf7a"}
+               "split_grouped_v1": "Group-aware v1 (pHash only)", "split_grouped": "Group-aware v2 (calibrated + purge)"}
+SPLIT_COLORS = {"split_official": "#2a78d6", "split_random": "#eb6834", "split_grouped_v1": "#9a9890",
+                "split_grouped": "#1baf7a"}
 INK, INK_2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 LABEL_NAMES = {0: "normal", 1: "smoke", 2: "fire"}
 H_BINS, S_BINS, V_BINS = 36, 32, 32
@@ -163,6 +165,30 @@ def group_sizes(df, out, tables):
     save(fig, "fig_group_sizes", out)
 
 
+def box_sizes(df, out, tables, size=224):
+    rows = []
+    fig, ax = plt.subplots(figsize=(6.2, 2.6))
+    bins = np.logspace(0, np.log10(size), 30)
+    for c in ("fire", "smoke"):
+        px = (df.loc[df["class"] == c, "label_box_side"] * size).clip(lower=1)
+        ax.hist(px, bins=bins, histtype="step", linewidth=2, color=CLASS_COLORS[c],
+                label=f"{c} (n={len(px):,}; {(px < 8).mean():.0%} < 8 px)")
+        rows += [{"class": c, "n": len(px), "share_lt_8px": round(float((px < 8).mean()), 4),
+                  "share_8_16px": round(float(((px >= 8) & (px <= 16)).mean()), 4),
+                  "median_px": round(float(px.median()), 1)}]
+    pd.DataFrame(rows).to_csv(tables / "eda_box_sizes.csv", index=False)
+    for x in (8, 16):
+        ax.axvline(x, color=INK_2, linewidth=1, linestyle="--")
+        ax.text(x * 1.05, ax.get_ylim()[1] * 0.55, f"{x} px", fontsize=8, color=INK_2)
+    ax.set_xscale("log")
+    ax.set_xlabel(f"Short side of the largest box at {size} x {size} (px, log scale)")
+    ax.set_ylabel("Images")
+    ax.set_title("Size of the largest labeled box per image", loc="left")
+    ax.legend(fontsize=8, loc="upper left")
+    ax.grid(axis="x", visible=False)
+    save(fig, "fig_box_sizes", out)
+
+
 def leakage_curve(df, out, tables, dark_threshold, max_t=16):
     hashes = np.array([int(h, 16) for h in df["phash"]], dtype=np.uint64)
     keep = (df["gray_mean"] >= dark_threshold).to_numpy()
@@ -231,6 +257,7 @@ def main():
     class_by_source(df, out, tables)
     brightness(df, out, args.dark_threshold)
     group_sizes(df, out, tables)
+    box_sizes(df, out, tables)
     leakage_curve(df, out, tables, args.dark_threshold)
     examples(df, raw, out)
     hists = hsv_histograms(df["file"].tolist(), raw, args.workers)
